@@ -1200,13 +1200,10 @@ function propPlay(id){
  if(propAudio){propAudio.pause();propAudio=null}
  propAudio=new Audio();
  var startProp=function(){if(propCur!==id)return;propAudio.src=(window.PROPHET_AUDIO&&window.PROPHET_AUDIO[id])||'';propAudio.playbackRate=propSpeed;propAudio.onloadedmetadata=function(){propDur=propAudio.duration;if(propPos>0)propAudio.currentTime=propPos;propUI()};propAudio.onended=function(){window.onStoryEnded(id)};propAudio.onerror=function(){window.onStoryError(id)};propAudio.play().catch(function(){window.onStoryError(id)})};
+ propAudio.preload='auto';propAudio.setAttribute('playsinline','');
+ /* unlock audio inside the tap gesture so iPhone allows play after the story file loads */
+ try{propAudio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';var up=propAudio.play();if(up&&up.catch)up.catch(function(){})}catch(e){}
  if(window.PROPHET_AUDIO&&window.PROPHET_AUDIO[id])startProp();else{var sc=document.createElement('script');sc.src='audio/'+id+'.js';sc.onload=startProp;sc.onerror=function(){window.onStoryError(id)};document.head.appendChild(sc)}
- if(false)propAudio=new Audio('');
- propAudio.playbackRate=propSpeed;
- propAudio.onloadedmetadata=function(){propDur=propAudio.duration;if(propPos>0)propAudio.currentTime=propPos;propUI()};
- propAudio.onended=function(){window.onStoryEnded(id)};
- propAudio.onerror=function(){window.onStoryError(id)};
- propAudio.play().catch(function(){window.onStoryError(id)});
 }
 function propToggle(){
  if(!propCur)return;
@@ -1250,7 +1247,7 @@ window.onStoryEnded=function(id){
 };
 window.onStoryError=function(id){
  if(id!==propCur)return;propPlaying=false;propUI();
- if(typeof appToast==='function')appToast('تعذّر تشغيل صوت القصة — حاول مجدداً');
+ if(typeof appToast==='function')appToast('تعذّر تشغيل صوت القصة — تحتاج إنترنت أول مرة لتشغيل كل قصة، ثم تعمل دون إنترنت');
 };
 renderProphets('');
 
