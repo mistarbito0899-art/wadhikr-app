@@ -69,7 +69,7 @@ body.dark .wird-juz{background:linear-gradient(165deg,rgba(24,64,46,.95),rgba(10
 :root{--bg:#eef6ea;--card:#ffffff;--ink:#123d2b;--mut:#5c7a68;--acc:#0b5d3b;--acc2:#dff0d2;--gold:#c9a227;--fs:16px;--font:'IBM Plex Sans Arabic',sans-serif}
 body.dark{--bg:#0a1f16;--card:#123528;--ink:#e8f5e9;--mut:#9fc3ab;--acc:#2e9e68;--acc2:#17452f;--gold:#e3c565}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs)}
-body{padding:calc(var(--sat) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 96px)}
+body{padding:calc(var(--sat) + 92px) 14px calc(env(safe-area-inset-bottom,0px) + 96px)}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 h1{font-size:34px;margin:0;color:var(--acc);font-weight:700}
 .glass{background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 14px rgba(11,93,59,.18),inset 0 2px 3px #fff,inset 0 -4px 8px rgba(11,93,59,.15);backdrop-filter:blur(6px)}
@@ -248,9 +248,9 @@ body.dark #pageText .ayah-num{color:#dff5df;background:radial-gradient(circle at
 :root{--bg:#edf6e9;--card:#ffffff;--ink:#0b3d2c;--mut:#5a7267;--acc:#0a5c3f;--acc2:#c9ecd9;--gold:#c9a227}
 body.dark{--bg:#05130d;--card:#0d2b1e;--ink:#eafff2;--mut:#9fc3ab;--acc:#34d399;--acc2:#123528}
 html,body{overflow-x:hidden}
-body{max-width:672px;margin:0 auto;padding:calc(var(--sat) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 144px)}
+body{max-width:672px;margin:0 auto;padding:calc(var(--sat) + 92px) 14px calc(env(safe-area-inset-bottom,0px) + 96px)}
 @media(min-width:768px){body{max-width:768px}}
-header{position:sticky;top:calc(var(--sat) + 6px);z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:6px 0}
+header{position:fixed;top:var(--sat);left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),740px);z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:6px 0;margin:0}
 h1{font-size:clamp(2rem,9vw,2.6rem);line-height:1.15}
 .headsub{color:var(--mut);font-size:13px;margin-top:2px}
 .headbtns{display:flex;gap:8px}
