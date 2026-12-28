@@ -107,6 +107,26 @@ body.dark #qiblaView{background:linear-gradient(180deg,#0d2b1c,#0a1f16 55%,#0d2b
 #qiblaInfo{flex:none;width:100%;color:var(--mut);text-align:center;font-size:15px;line-height:1.55;margin-top:2px}
 #qiblaInfo .qline{display:block;margin:1px 0}
 #qiblaInfo .qwarn{color:#b3261e;font-weight:700}
+.datebox{cursor:pointer;position:relative}
+.datebox:active{transform:scale(.98)}
+.date-hint{font-size:12px;color:var(--mut);margin-top:6px}
+#calendarView{position:fixed;inset:0;z-index:65;display:none;flex-direction:column;background:var(--bg);padding:calc(var(--sat) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 18px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#calendarView.on{display:flex}
+#calendarView .chead{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#calendarView h2{margin:0;color:var(--acc);font-size:26px}
+.cal-today{background:linear-gradient(160deg,var(--acc),#0a5c3f);color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:14px;box-shadow:0 10px 24px rgba(11,93,59,.25)}
+.cal-today .cal-weekday{font-size:26px;font-weight:800}
+.cal-today .cal-full{font-size:17px;line-height:1.9;margin-top:4px}
+.cal-card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:0 3px 10px rgba(11,93,59,.08)}
+.cal-title{font-size:20px;font-weight:800;color:var(--acc);text-align:center}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-nav button{background:var(--acc2);color:var(--acc);border:none;border-radius:12px;padding:9px 14px;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer}
+.cal-nav button:active{transform:scale(.95)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-dow{font-size:13px;color:var(--mut);font-weight:700;padding:6px 0}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:17px;border-radius:50%;direction:ltr}
+.cal-day.today{border:3px solid var(--gold);background:var(--acc);color:#fff;font-weight:900;box-shadow:0 0 0 3px var(--acc2)}
+.cal-empty{aspect-ratio:1}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .prayer{background:var(--card);border-radius:18px;padding:12px 6px;text-align:center;box-shadow:0 3px 10px rgba(11,93,59,.08)}
 .prayer .nm{color:var(--mut);font-size:14px}.prayer .tm{font-size:21px;font-weight:700;color:var(--acc);direction:ltr}
@@ -438,7 +458,7 @@ body.design-safa nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;bor
 
 <section id="view-home" class="view on">
   <div class="hero"><div class="lantern " aria-hidden="true"><svg viewBox="0 0 34 64"><line x1="17" y1="0" x2="17" y2="10" stroke="#0a5c3f" stroke-width="2"/><path d="M7 18 Q17 8 27 18 L25 22 L9 22 Z" fill="#0a5c3f"/><path d="M9 22 L25 22 L28 34 L25 52 L9 52 L6 34 Z" fill="rgba(246,217,138,.30)" stroke="#65a30d" stroke-width="1.8"/><ellipse cx="17" cy="38" rx="4.4" ry="7.5" fill="#bef264"/><path d="M8 52 L26 52 L23 58 L11 58 Z" fill="#0a5c3f"/><line x1="17" y1="58" x2="17" y2="63" stroke="#0a5c3f" stroke-width="2"/></svg></div>
-    <div class="datebox">
+    <div class="datebox" onclick="openCalendar()" role="button" aria-label="فتح التقويم">
       <div class="day" id="dayName">—</div>
       <div class="date-div"></div>
       <div class="date-cols">
@@ -446,7 +466,7 @@ body.design-safa nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;bor
         <div class="date-col date-col2"><div class="date-mon" id="gregMonth">—</div><div class="date-num" id="gregDay">—</div></div>
       </div>
       <div class="date-div"></div>
-      <div class="date-cols date-years"><span id="hijriYear">—</span><span id="gregYear">—</span></div>
+      <div class="date-cols date-years"><span id="hijriYear">—</span><span id="gregYear">—</span></div><div class="date-hint">اضغط لعرض التقويم 📅</div>
     </div>
     <div class="tasbih" id="tasbih">
       <div class="word" id="tasbihWord">سبحان الله</div>
@@ -677,6 +697,21 @@ body.design-safa nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;bor
       <span class="pill glass">تصحيح التلاوة · قريباً</span>
       <button class="iconbtn glass" onclick="openIndex()" aria-label="فهرس"><svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
     </div>
+  </div>
+</div>
+
+<div id="calendarView">
+  <div class="chead"><h2>📅 التقويم</h2><button class="iconbtn glass" onclick="closeCalendar()" aria-label="رجوع"><svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+  <div class="cal-today"><div class="cal-weekday" id="calWeekday">—</div><div class="cal-full" id="calFullHijri">—</div><div class="cal-full" id="calFullGreg">—</div></div>
+  <div class="cal-card">
+    <div class="cal-nav"><button onclick="calNavHijri(-1)" aria-label="الشهر الهجري السابق">‹ السابق</button><div class="cal-title" id="calHijriTitle">—</div><button onclick="calNavHijri(1)" aria-label="الشهر الهجري التالي">التالي ›</button></div>
+    <div class="cal-grid" id="calHijriGrid"></div>
+    <div style="text-align:center;margin-top:10px"><button class="act" onclick="calGoToday()">اليوم</button></div>
+  </div>
+  <div class="cal-card">
+    <div class="cal-nav"><button onclick="calNavGreg(-1)" aria-label="الشهر الميلادي السابق">‹ السابق</button><div class="cal-title" id="calGregTitle">—</div><button onclick="calNavGreg(1)" aria-label="الشهر الميلادي التالي">التالي ›</button></div>
+    <div class="cal-grid" id="calGregGrid"></div>
+    <div style="text-align:center;margin-top:10px"><button class="act" onclick="calGoToday()">اليوم</button></div>
   </div>
 </div>
 
@@ -926,6 +961,57 @@ function hijriParts(d){
  }catch(e){}
  return null;
 }
+
+/* calendar: Hijri (Umm al-Qura) + Gregorian, today circled in both */
+var calHijriCursor=null,calGregCursor=null;
+var CAL_DOW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function calDayStart(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
+function calAddDays(d,n){return new Date(calDayStart(d).getTime()+n*86400000)}
+function calHijriMonthStart(d){
+ var hp=hijriParts(d);if(!hp)return calDayStart(d);
+ var cur=calDayStart(d);
+ while(true){var prev=calAddDays(cur,-1),q=hijriParts(prev);if(!q||q.month!==hp.month||q.year!==hp.year)break;cur=prev}
+ return cur;
+}
+function calHijriMonthDays(start){
+ var hp=hijriParts(start),days=[],cur=start;
+ while(true){var q=hijriParts(cur);if(!q||q.month!==hp.month||q.year!==hp.year)break;days.push({date:cur,day:q.day});cur=calAddDays(cur,1);if(days.length>31)break}
+ return days;
+}
+function calGridHTML(firstWeekday,days,todayDay){
+ var h=CAL_DOW.map(function(x){return '<div class="cal-dow">'+x+'</div>'}).join('');
+ for(var i=0;i<firstWeekday;i++)h+='<div class="cal-empty"></div>';
+ days.forEach(function(d){h+='<div class="cal-day'+(d===todayDay?' today':'')+'">'+d+'</div>'});
+ return h;
+}
+function calRender(){
+ var today=calDayStart(new Date()),hp=hijriParts(today);
+ $('calWeekday').textContent=today.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'});
+ try{$('calFullHijri').textContent=today.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'})+' هجري'}catch(e){$('calFullHijri').textContent='—'}
+ $('calFullGreg').textContent=today.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'})+' ميلادي';
+ if(!calHijriCursor)calHijriCursor=today;
+ var hStart=calHijriMonthStart(calHijriCursor),hDays=calHijriMonthDays(hStart),hShown=hijriParts(hStart);
+ try{$('calHijriTitle').textContent=hStart.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric'})+' هجري'}catch(e){$('calHijriTitle').textContent='التقويم الهجري'}
+ var hToday=(hp&&hShown&&hp.month===hShown.month&&hp.year===hShown.year)?hp.day:-1;
+ $('calHijriGrid').innerHTML=calGridHTML(hStart.getDay(),hDays.map(function(x){return x.day}),hToday);
+ if(!calGregCursor)calGregCursor=new Date(today.getFullYear(),today.getMonth(),1);
+ var gy=calGregCursor.getFullYear(),gm=calGregCursor.getMonth(),gFirst=new Date(gy,gm,1),gCount=new Date(gy,gm+1,0).getDate(),gDays=[];
+ for(var i=1;i<=gCount;i++)gDays.push(i);
+ $('calGregTitle').textContent=gFirst.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'})+' ميلادي';
+ var gToday=(gy===today.getFullYear()&&gm===today.getMonth())?today.getDate():-1;
+ $('calGregGrid').innerHTML=calGridHTML(gFirst.getDay(),gDays,gToday);
+}
+function openCalendar(){calHijriCursor=calDayStart(new Date());calGregCursor=null;calRender();$('calendarView').classList.add('on');$('calendarView').scrollTop=0}
+function closeCalendar(){$('calendarView').classList.remove('on')}
+function calNavHijri(dir){
+ var start=calHijriMonthStart(calHijriCursor||new Date());
+ if(dir>0){var days=calHijriMonthDays(start);calHijriCursor=calAddDays(days[days.length-1].date,1)}
+ else calHijriCursor=calAddDays(start,-1);
+ calRender();
+}
+function calNavGreg(dir){if(!calGregCursor)calGregCursor=new Date();calGregCursor=new Date(calGregCursor.getFullYear(),calGregCursor.getMonth()+dir,1);calRender()}
+function calGoToday(){calHijriCursor=calDayStart(new Date());calGregCursor=null;calRender()}
+
 var ramadanTarget=null,ramadanCheckedDay='';
 function computeRamadanTarget(){
  var today=new Date();today.setHours(0,0,0,0);
@@ -1655,7 +1741,7 @@ autoLocate();
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v13').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v16').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
