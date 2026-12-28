@@ -1227,6 +1227,8 @@ function propPlay(id){
 }
 function propToggle(){
  if(!propCur)return;
+ var _idx=PROPHETS.findIndex(function(x){return x.id===propCur});
+ if(_idx<0||_idx>=propUnlockedCount()){propPlaying=false;if(propAudio)propAudio.pause();if(typeof appToast==='function')appToast('هذه القصة مقفلة — تفتح في '+(_idx+1)+' رمضان');propUI();return}
  var b=propNative();
  if(propPlaying){propPlaying=false;propSavePos();
   if(b)try{b.pauseStory()}catch(e){}
@@ -1514,9 +1516,23 @@ autoLocate();
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v1').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v13').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})})}
+if('serviceWorker' in navigator){
+ var swReloaded=false;
+ function swReloadOnce(){if(swReloaded)return;try{if(sessionStorage.getItem('wadhikrSwReloaded')==='1')return;sessionStorage.setItem('wadhikrSwReloaded','1')}catch(e){}swReloaded=true;location.reload()}
+ navigator.serviceWorker.addEventListener('controllerchange',swReloadOnce);
+ window.addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){
+   function watch(w){if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)swReloadOnce()})}
+   watch(r.installing);
+   r.addEventListener('updatefound',function(){watch(r.installing)});
+   r.update();
+   setInterval(function(){r.update().catch(function(){})},60000);
+   document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})});
+  }).catch(function(){});
+ });
+}
 setTimeout(function(){var sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(function(){sp.remove()},700)}},5000);
 document.addEventListener('click',function(){var sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(function(){sp.remove()},700)}},{once:true});
 
