@@ -90,10 +90,10 @@ body.dark #qiblaView{background:linear-gradient(180deg,#0d2b1c,#0a1f16 55%,#0d2b
 #qiblaView .qhead{width:100%;display:flex;align-items:center;justify-content:space-between}
 #qiblaView h2{margin:0;color:var(--acc);font-size:26px}
 #rugStage{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
-#rugDial{position:absolute;width:min(92vw,58vh);height:min(92vw,58vh);border:2px dashed rgba(11,93,59,.35);border-radius:50%}
-#northMark{position:absolute;inset:0;transition:transform .05s linear}
+#rugDial{position:absolute;width:min(92vw,50vh);height:min(92vw,50vh);border:2px dashed rgba(11,93,59,.35);border-radius:50%}
+#northMark{position:absolute;inset:0;will-change:transform}
 #northMark span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--card);color:#b3261e;font-weight:700;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(11,93,59,.2)}
-#rugWrap{width:min(62vw,36vh);transition:transform .05s linear;filter:drop-shadow(0 14px 18px rgba(18,61,43,.35))}
+#rugWrap{width:min(58vw,32vh);will-change:transform;filter:drop-shadow(0 14px 18px rgba(18,61,43,.35))}
 #rugWrap svg{width:100%;height:auto;display:block}
 .rugField{fill:#7a1f2b;transition:fill .45s}
 .rugInner{fill:#8e2735;transition:fill .45s}
@@ -102,9 +102,11 @@ body.dark #qiblaView{background:linear-gradient(180deg,#0d2b1c,#0a1f16 55%,#0d2b
 #qiblaView.aligned .rugInner{fill:#0e8f4f}
 #qiblaView.aligned .rugArch{fill:#dff5df}
 #qiblaView.aligned #rugWrap{filter:drop-shadow(0 0 26px rgba(20,180,90,.75))}
-#qiblaMsg{font-size:24px;font-weight:700;color:var(--acc);text-align:center;min-height:36px}
+#qiblaMsg{flex:none;width:100%;font-size:24px;font-weight:700;color:var(--acc);text-align:center;line-height:1.35;min-height:34px;margin-top:4px}
 #qiblaView.aligned #qiblaMsg{color:#0b7a43}
-#qiblaInfo{color:var(--mut);text-align:center;font-size:15px;line-height:1.8}
+#qiblaInfo{flex:none;width:100%;color:var(--mut);text-align:center;font-size:15px;line-height:1.55;margin-top:2px}
+#qiblaInfo .qline{display:block;margin:1px 0}
+#qiblaInfo .qwarn{color:#b3261e;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .prayer{background:var(--card);border-radius:18px;padding:12px 6px;text-align:center;box-shadow:0 3px 10px rgba(11,93,59,.08)}
 .prayer .nm{color:var(--mut);font-size:14px}.prayer .tm{font-size:21px;font-weight:700;color:var(--acc);direction:ltr}
@@ -988,11 +990,75 @@ function firePreAlert(mins,prayerName){
 }
 /* qibla compass: bearing from stored location immediately (works offline),
    absolute orientation preferred, tilt-compensated, circular smoothing */
-var qiblaDeg=0,headingDeg=null,smoothX=null,smoothY=null,gotAbsolute=false,
-    lastOrientAt=0,qiblaAligned=false,rugAngle=0,prevRel=null,qiblaTimer=null,
-    compassAcc=null,compassTilt=0,declDeg=0,lastSmoothAt=0;
+var qiblaDeg=0,headingDeg=null,gotAbsolute=false,
+    lastOrientAt=0,qiblaAligned=false,rugAngle=0,northAngle=0,prevRel=null,prevHeading=null,qiblaTimer=null,
+    compassAcc=null,compassTilt=0,declDeg=0,alignSince=0,unalignSince=0,lastTextAt=0,qiblaRaf=0;
 function norm360(d){return ((d%360)+360)%360}
 function signedDiff(d){return ((d+540)%360)-180}
+/*QIBLA_FILTER_START*/
+/* Outlier rejection + circular median + Kalman-style circular filter.
+   Raw iPhone headings can jump tens of degrees between samples; the target
+   heading here can only move at a bounded rate, and a large jump must be
+   sustained by consistent samples before it is believed. */
+var qTarget=null,qDisplay=null,qVel=0,qRawBuf=[],qPending=null,qPendingN=0,qLastSampleAt=0,qLastFrameAt=0,qInnovSign=0,qInnovRun=0,qJumpTrust=0;
+function qiblaMedian(buf){
+ var best=buf[0],bestCost=1e18;
+ for(var i=0;i<buf.length;i++){var c=0;
+  for(var j=0;j<buf.length;j++)c+=Math.abs(signedDiff(buf[j]-buf[i]));
+  if(c<bestCost){bestCost=c;best=buf[i]}}
+ return best;
+}
+function qiblaSample(heading,now){
+ heading=norm360(heading);
+ if(qTarget==null||now-qLastSampleAt>2500){
+  qTarget=heading;qDisplay=heading;qVel=0;qRawBuf=[heading];
+  qPending=null;qPendingN=0;qLastSampleAt=now;qLastFrameAt=now;
+  return qTarget;
+ }
+ var dt=Math.max(0.008,Math.min(0.5,(now-qLastSampleAt)/1000));
+ qLastSampleAt=now;
+ qRawBuf.push(heading);if(qRawBuf.length>3)qRawBuf.shift();
+ var med=qiblaMedian(qRawBuf);
+ var innov=signedDiff(med-qTarget);
+ if(Math.abs(innov)>32&&qJumpTrust<=0){
+  /* a jump this large is an outlier until consistent samples sustain it */
+  if(qPending!=null&&Math.abs(signedDiff(med-qPending))<=16)qPendingN++;
+  else{qPending=med;qPendingN=1}
+  if(qPendingN<4)return qTarget;
+  qPending=null;qPendingN=0;qRawBuf=[med];qInnovRun=3;qInnovSign=innov>0?1:-1;qVel=0;qJumpTrust=10;
+  innov=signedDiff(med-qTarget);
+ }else{qPending=null;qPendingN=0;if(qJumpTrust>0)qJumpTrust--}
+ /* predict with damped angular velocity, then correct (circular Kalman) */
+ var predicted=norm360(qTarget+qVel*dt);
+ innov=signedDiff(med-predicted);
+ var sign=innov>2?1:(innov<-2?-1:0);
+ if(sign&&sign===qInnovSign)qInnovRun++;else{qInnovSign=sign;qInnovRun=sign?1:0}
+ var gain=Math.abs(innov)<4?0.28:(Math.abs(innov)<14?0.48:0.62);
+ /* inconsistent large innovations are sensor noise, not a real turn:
+    trust them little until they agree in direction several samples running */
+ if(Math.abs(innov)>12&&qInnovRun<3){gain=0.14;qVel*=0.4}
+ var maxStep=Math.max(1.0,Math.min(8,95*dt));
+ var step=Math.max(-maxStep,Math.min(maxStep,gain*innov));
+ qTarget=norm360(predicted+step);
+ qVel=qVel*0.72+(step/Math.max(dt,0.016))*0.28;
+ qVel=Math.max(-160,Math.min(160,qVel));
+ return qTarget;
+}
+function qiblaStepDisplay(now){
+ if(qTarget==null)return null;
+ if(qDisplay==null){qDisplay=qTarget;qLastFrameAt=now;return qDisplay}
+ var dt=Math.max(0.001,Math.min(0.1,(now-qLastFrameAt)/1000));
+ qLastFrameAt=now;
+ var diff=signedDiff(qTarget-qDisplay);
+ var step=diff*(1-Math.exp(-dt/0.10));
+ var maxStep=140*dt; /* displayed heading never spins faster than this */
+ step=Math.max(-maxStep,Math.min(maxStep,step));
+ if(Math.abs(diff)<0.02)step=diff;
+ qDisplay=norm360(qDisplay+step);
+ return qDisplay;
+}
+/*QIBLA_FILTER_END*/
+function fmtDeg(d){return ((Math.round(d)%360)+360)%360}
 /* Magnetic declination estimate (WMM2025-era anchor values, inverse-distance
    interpolation). Phone compasses read magnetic north; qibla bearing is from
    true north, so true heading = magnetic heading + declination (east +).
@@ -1026,36 +1092,63 @@ function updateQibla(){
 }
 function accText(){
  if(compassAcc==null)return '';
- if(compassAcc<0)return '<br><b style="color:#b3261e">البوصلة غير معايرة — حرّك الجوال على شكل رقم 8، وأبعده عن المعادن والمغناطيس والغطاء المغناطيسي</b>';
- var t='<br>دقة البوصلة: <b dir="ltr">±'+Math.round(compassAcc)+'°</b>';
- if(compassAcc>20)t+=' — <b style="color:#b3261e">ضعيفة، عايرها بحركة رقم 8 وأبعد الجوال عن المعادن والمغناطيس والغطاء المغناطيسي</b>';
+ if(compassAcc<0)return '<span class="qline qwarn">البوصلة غير معايرة — حرّك الجوال على شكل رقم 8، وأبعده عن المعادن والمغناطيس والغطاء المغناطيسي</span>';
+ var t='<span class="qline">دقة البوصلة: <b dir="ltr">±'+Math.round(compassAcc)+'°</b></span>';
+ if(compassAcc>20)t+='<span class="qline qwarn">الدقة ضعيفة — عايرها بحركة رقم 8 وأبعد الجوال عن المعادن والمغناطيس والغطاء المغناطيسي</span>';
  return t;
 }
 function renderQibla(){
  if(headingDeg==null){
-  $('compass').textContent=' اتجاه القبلة: '+Math.round(qiblaDeg)+'° من الشمال الحقيقي · اضغط للبوصلة';
+  $('compass').textContent=' اتجاه القبلة: '+fmtDeg(qiblaDeg)+'° من الشمال الحقيقي · اضغط للبوصلة';
   if($('qiblaView').classList.contains('on')){
    $('qiblaMsg').textContent='جارٍ تحديد الاتجاه…';
-   $('qiblaInfo').innerHTML='اتجاه القبلة من '+loc.name+': <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> من الشمال الحقيقي<br>ضع الجوال مسطحاً وحرّكه على شكل رقم 8 لمعايرة البوصلة'+accText();
+   $('qiblaInfo').innerHTML='<span class="qline">اتجاه القبلة من '+loc.name+': <b dir="ltr">'+fmtDeg(qiblaDeg)+'°</b> من الشمال الحقيقي</span><span class="qline">ضع الجوال مسطحاً وحرّكه على شكل رقم 8 لمعايرة البوصلة</span>'+accText();
   }
   return;
  }
  var rel=signedDiff(qiblaDeg-headingDeg),absRel=Math.abs(rel);
  var accOk=(compassAcc==null||(compassAcc>=0&&compassAcc<=20));
- if(!qiblaAligned&&absRel<=3&&accOk){qiblaAligned=true;if(navigator.vibrate)navigator.vibrate(90)}
- else if(qiblaAligned&&(absRel>5||!accOk))qiblaAligned=false;
- $('compass').textContent=' القبلة '+(qiblaAligned?'أمامك الآن ✓':'على بعد '+Math.round(absRel)+'°')+' ('+Math.round(qiblaDeg)+'°) · اضغط للبوصلة';
- /* rotate the rug by the shortest continuous path */
+ /* hysteresis + dwell: colour/message cannot flicker at the boundary */
+ var now=Date.now();
+ if(!qiblaAligned){
+  if(absRel<=3&&accOk){if(!alignSince)alignSince=now;
+   if(now-alignSince>=600){qiblaAligned=true;alignSince=0;if(navigator.vibrate)navigator.vibrate(90)}}
+  else alignSince=0;
+ }else{
+  if(absRel>6||!accOk){if(!unalignSince)unalignSince=now;
+   if(now-unalignSince>=600){qiblaAligned=false;unalignSince=0}}
+  else unalignSince=0;
+ }
+ /* continuous shortest-path rotation for rug and north mark */
  if(prevRel==null)rugAngle=rel;else rugAngle+=signedDiff(rel-prevRel);
  prevRel=rel;
- $('rugWrap').style.transform='rotate('+rugAngle+'deg)';
- $('northMark').style.transform='rotate('+(-headingDeg)+'deg)';
+ if(prevHeading==null)northAngle=-headingDeg;
+ else northAngle-=signedDiff(headingDeg-prevHeading);
+ prevHeading=headingDeg;
+ $('rugWrap').style.transform='rotate('+rugAngle.toFixed(2)+'deg)';
+ $('northMark').style.transform='rotate('+northAngle.toFixed(2)+'deg)';
  $('qiblaView').classList.toggle('aligned',qiblaAligned);
- $('qiblaMsg').textContent=qiblaAligned?'أنت باتجاه القبلة الآن':
-   ('أدر الجوال '+(rel>0?'يميناً':'يساراً')+' '+Math.round(absRel)+'°');
- var tiltWarn=compassTilt>40?'<br><b style="color:#b3261e">ضع الجوال مسطحاً أفقياً لقراءة أدق</b>':'';
- $('qiblaInfo').innerHTML='اتجاه القبلة: <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> · اتجاهك الآن: <b dir="ltr">'+Math.round(headingDeg)+'°</b> من الشمال الحقيقي<br>من '+loc.name+' · ضع الجوال مسطحاً بعيداً عن المعادن والمغناطيس'+accText()+tiltWarn;
+ /* text at most ~7x/sec so numbers stay readable, rug moves every frame */
+ if(now-lastTextAt>=140){
+  lastTextAt=now;
+  $('compass').textContent=' القبلة '+(qiblaAligned?'أمامك الآن ✓':'على بعد '+Math.round(absRel)+'°')+' ('+fmtDeg(qiblaDeg)+'°) · اضغط للبوصلة';
+  $('qiblaMsg').textContent=qiblaAligned?'أنت باتجاه القبلة الآن':
+    ('أدر الجوال '+(rel>0?'يميناً':'يساراً')+' '+Math.round(absRel)+'°');
+  var tiltWarn=compassTilt>40?'<span class="qline qwarn">ضع الجوال مسطحاً أفقياً لقراءة أدق</span>':'';
+  $('qiblaInfo').innerHTML=
+   '<span class="qline">اتجاه القبلة: <b dir="ltr">'+fmtDeg(qiblaDeg)+'°</b> من الشمال الحقيقي</span>'+
+   '<span class="qline">اتجاهك الآن: <b dir="ltr">'+fmtDeg(headingDeg)+'°</b> · من '+loc.name+'</span>'+
+   accText()+tiltWarn+
+   '<span class="qline">ضع الجوال مسطحاً بعيداً عن المعادن والمغناطيس</span>';
+ }
 }
+function qiblaFrame(now){
+ qiblaRaf=0;
+ var d=qiblaStepDisplay(now||Date.now());
+ if(d!=null){headingDeg=d;renderQibla()}
+ if($('qiblaView').classList.contains('on'))qiblaRaf=requestAnimationFrame(qiblaFrame);
+}
+function startQiblaFrames(){if(!qiblaRaf)qiblaRaf=requestAnimationFrame(qiblaFrame)}
 function onOrient(e){
  var isAbs=(e.type==='deviceorientationabsolute')||e.absolute===true;
  if(isAbs)gotAbsolute=true;
@@ -1082,25 +1175,19 @@ function onOrient(e){
  var scr=(window.screen&&screen.orientation&&screen.orientation.angle)||window.orientation||0;
  /* magnetic -> true north, and screen-top direction */
  heading=norm360(heading+scr+declDeg);
- /* adaptive circular smoothing: fast when turning, calm when still */
- var now=Date.now(),r=heading*Math.PI/180,sx=Math.sin(r),sy=Math.cos(r);
- if(smoothX==null||now-lastSmoothAt>1500){smoothX=sx;smoothY=sy}
- else{
-  var cur=norm360(Math.atan2(smoothX,smoothY)*180/Math.PI);
-  var diff=Math.abs(signedDiff(heading-cur));
-  var k=diff>25?0.65:(diff>8?0.45:0.28);
-  smoothX+=k*(sx-smoothX);smoothY+=k*(sy-smoothY);
- }
- lastSmoothAt=now;
- headingDeg=norm360(Math.atan2(smoothX,smoothY)*180/Math.PI);
+ /* reject jumping outliers, filter circularly, animate via rAF */
+ var now=Date.now();
+ qiblaSample(heading,now);
  lastOrientAt=now;
- renderQibla();
+ if($('qiblaView').classList.contains('on'))startQiblaFrames();
+ else{headingDeg=qiblaStepDisplay(now);renderQibla()}
 }
 window.addEventListener('deviceorientationabsolute',onOrient,true);
 window.addEventListener('deviceorientation',onOrient,true);
 function openQibla(){
  updateQibla();
  $('qiblaView').classList.add('on');
+ qLastFrameAt=Date.now();lastTextAt=0;startQiblaFrames();
  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
   DeviceOrientationEvent.requestPermission().catch(function(){});
  }
@@ -1108,12 +1195,12 @@ function openQibla(){
  qiblaTimer=setTimeout(function(){
   if(Date.now()-lastOrientAt>2400&&$('qiblaView').classList.contains('on')){
    $('qiblaMsg').textContent='حساس البوصلة لا يستجيب';
-   $('qiblaInfo').innerHTML='اتجاه القبلة من '+loc.name+': <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> من الشمال الحقيقي<br>حرّك الجوال على شكل رقم 8 للمعايرة، وأبعده عن المعادن والمغناطيس وأغطية الجوال المغناطيسية'+accText();
+   $('qiblaInfo').innerHTML='<span class="qline">اتجاه القبلة من '+loc.name+': <b dir="ltr">'+fmtDeg(qiblaDeg)+'°</b> من الشمال الحقيقي</span><span class="qline">حرّك الجوال على شكل رقم 8 للمعايرة، وأبعده عن المعادن والمغناطيس وأغطية الجوال المغناطيسية</span>'+accText();
   }
  },2600);
  renderQibla();
 }
-function closeQibla(){$('qiblaView').classList.remove('on');clearTimeout(qiblaTimer)}
+function closeQibla(){$('qiblaView').classList.remove('on');clearTimeout(qiblaTimer);if(qiblaRaf)cancelAnimationFrame(qiblaRaf);qiblaRaf=0}
 updateQibla();
 /* voice */
 function speak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.92;u.pitch=.85;var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf('ar')===0});var mv=vs.filter(function(v){var n=(v.name||'').toLowerCase();return n.indexOf('male')>=0&&n.indexOf('female')<0})[0];if(mv)u.voice=mv;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
