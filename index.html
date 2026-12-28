@@ -1192,12 +1192,16 @@ function propPlay(id){
  propPlaying=true;propUI();propStartPoll();
  var b=propNative();
  if(b){try{b.playStory(id,Math.floor(propPos*1000),propSpeed);return}catch(e){}}
- if(propAudio){propAudio.pause();propAudio=null}
+ if(propAudio){propAudio.pause();propAudio.removeAttribute('src');propAudio.load();propAudio=null}
  propAudio=new Audio();
- var startProp=function(){if(propCur!==id)return;propAudio.src=(window.PROPHET_AUDIO&&window.PROPHET_AUDIO[id])||'';propAudio.playbackRate=propSpeed;propAudio.onloadedmetadata=function(){propDur=propAudio.duration;if(propPos>0)propAudio.currentTime=propPos;propUI()};propAudio.onended=function(){window.onStoryEnded(id)};propAudio.onerror=function(){window.onStoryError(id)};propAudio.play().catch(function(){window.onStoryError(id)})};
  propAudio.preload='auto';propAudio.setAttribute('playsinline','');
- try{propAudio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';var up=propAudio.play();if(up&&up.catch)up.catch(function(){})}catch(e){}
- if(window.PROPHET_AUDIO&&window.PROPHET_AUDIO[id])startProp();else{var sc=document.createElement('script');sc.src='audio/'+id+'.js';sc.onload=startProp;sc.onerror=function(){window.onStoryError(id)};document.head.appendChild(sc)}
+ propAudio.playbackRate=propSpeed;
+ propAudio.onloadedmetadata=function(){if(propCur!==id)return;propDur=propAudio.duration;if(propPos>0&&propPos<propDur-2){try{propAudio.currentTime=propPos}catch(e){}}propUI()};
+ propAudio.onended=function(){window.onStoryEnded(id)};
+ propAudio.onerror=function(){if(propCur===id&&propAudio&&propAudio.error)window.onStoryError(id)};
+ /* direct real file, played inside the same tap gesture for iPhone */
+ propAudio.src='audio/'+id+'.m4a';
+ var pp=propAudio.play();if(pp&&pp.catch)pp.catch(function(){window.onStoryError(id)})
 }
 function propToggle(){
  if(!propCur)return;
