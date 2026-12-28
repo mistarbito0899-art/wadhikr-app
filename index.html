@@ -761,10 +761,10 @@ function setReciter(r){store.set('reciter','dussary');reciterNote();if(audioEl)s
 reciterNote();
 /* dates */
 var now=new Date();
-$('dayName').textContent=now.toLocaleDateString('ar-SA',{weekday:'long'});
+$('dayName').textContent=now.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'});
 function dateParts(loc,opts){var o={};try{new Intl.DateTimeFormat(loc,opts).formatToParts(now).forEach(function(x){o[x.type]=x.value})}catch(e){}return o}
-var hp2=dateParts('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
-var gp2=dateParts('ar-SA',{day:'numeric',month:'long',year:'numeric'});
+var hp2=dateParts('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+var gp2=dateParts('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
 $('hijriMonth').textContent=hp2.month||'—';$('hijriDay').textContent=hp2.day||'—';$('hijriYear').textContent=hp2.year||'—';
 $('gregMonth').textContent=gp2.month||'—';$('gregDay').textContent=gp2.day||'—';$('gregYear').textContent=gp2.year||'—';
 $('headSub').textContent=$('dayName').textContent+' · '+((hp2.day||'')+' '+(hp2.month||'')+' '+(hp2.year||'')).trim();
