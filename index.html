@@ -91,9 +91,9 @@ body.dark #qiblaView{background:linear-gradient(180deg,#0d2b1c,#0a1f16 55%,#0d2b
 #qiblaView h2{margin:0;color:var(--acc);font-size:26px}
 #rugStage{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 #rugDial{position:absolute;width:min(92vw,58vh);height:min(92vw,58vh);border:2px dashed rgba(11,93,59,.35);border-radius:50%}
-#northMark{position:absolute;inset:0;transition:transform .12s linear}
+#northMark{position:absolute;inset:0;transition:transform .05s linear}
 #northMark span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--card);color:#b3261e;font-weight:700;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(11,93,59,.2)}
-#rugWrap{width:min(62vw,36vh);transition:transform .12s linear;filter:drop-shadow(0 14px 18px rgba(18,61,43,.35))}
+#rugWrap{width:min(62vw,36vh);transition:transform .05s linear;filter:drop-shadow(0 14px 18px rgba(18,61,43,.35))}
 #rugWrap svg{width:100%;height:auto;display:block}
 .rugField{fill:#7a1f2b;transition:fill .45s}
 .rugInner{fill:#8e2735;transition:fill .45s}
@@ -989,27 +989,61 @@ function firePreAlert(mins,prayerName){
 /* qibla compass: bearing from stored location immediately (works offline),
    absolute orientation preferred, tilt-compensated, circular smoothing */
 var qiblaDeg=0,headingDeg=null,smoothX=null,smoothY=null,gotAbsolute=false,
-    lastOrientAt=0,qiblaAligned=false,rugAngle=0,prevRel=null,qiblaTimer=null;
+    lastOrientAt=0,qiblaAligned=false,rugAngle=0,prevRel=null,qiblaTimer=null,
+    compassAcc=null,compassTilt=0,declDeg=0,lastSmoothAt=0;
 function norm360(d){return ((d%360)+360)%360}
 function signedDiff(d){return ((d+540)%360)-180}
+/* Magnetic declination estimate (WMM2025-era anchor values, inverse-distance
+   interpolation). Phone compasses read magnetic north; qibla bearing is from
+   true north, so true heading = magnetic heading + declination (east +).
+   Correction fades out far from any anchor instead of guessing. */
+var DECL_ANCHORS=[[18.22,42.51,2.8],[21.42,39.83,3.3],[24.71,46.68,3.9],[26.42,50.09,2.9],
+ [25.20,55.27,1.2],[25.29,51.53,2.3],[29.38,47.98,4.0],[23.59,58.38,0.3],[15.37,44.19,1.9],
+ [30.04,31.24,4.8],[31.95,35.93,5.0],[33.89,35.50,5.3],[33.32,44.37,4.4],[15.50,32.56,1.5],
+ [32.90,13.19,2.5],[36.81,10.18,1.8],[36.75,3.06,0.8],[34.02,-6.84,-1.5],[41.01,28.98,6.0],
+ [51.51,-0.13,0.8],[48.86,2.35,0.6],[52.52,13.41,3.5],[40.71,-74.01,-12.8],[43.65,-79.38,-10.0],
+ [-33.87,151.21,12.4],[3.14,101.69,-0.2],[-6.21,106.85,0.6],[24.86,67.00,1.8],
+ [23.81,90.41,-0.5],[28.61,77.21,0.5]];
+function declinationAt(lat,lng){
+ var sw=0,sv=0,nearest=1e9;
+ for(var i=0;i<DECL_ANCHORS.length;i++){
+  var a=DECL_ANCHORS[i],dLa=(lat-a[0])*111.32,
+      dLo=(lng-a[1])*111.32*Math.cos(lat*Math.PI/180),
+      d=Math.sqrt(dLa*dLa+dLo*dLo);
+  if(d<nearest)nearest=d;
+  var w=1/Math.pow(d+60,2);sw+=w;sv+=w*a[2];
+ }
+ if(!sw)return 0;
+ var fade=nearest<=1200?1:(nearest>=2600?0:(2600-nearest)/1400);
+ return (sv/sw)*fade;
+}
 function updateQibla(){
  var la=loc.lat*Math.PI/180,lo=loc.lng*Math.PI/180,kla=21.4225*Math.PI/180,klo=39.8262*Math.PI/180;
  var y=Math.sin(klo-lo),x=Math.cos(la)*Math.tan(kla)-Math.sin(la)*Math.cos(klo-lo);
  qiblaDeg=norm360(Math.atan2(y,x)*180/Math.PI);
+ declDeg=declinationAt(loc.lat,loc.lng);
  renderQibla();
+}
+function accText(){
+ if(compassAcc==null)return '';
+ if(compassAcc<0)return '<br><b style="color:#b3261e">البوصلة غير معايرة — حرّك الجوال على شكل رقم 8، وأبعده عن المعادن والمغناطيس والغطاء المغناطيسي</b>';
+ var t='<br>دقة البوصلة: <b dir="ltr">±'+Math.round(compassAcc)+'°</b>';
+ if(compassAcc>20)t+=' — <b style="color:#b3261e">ضعيفة، عايرها بحركة رقم 8 وأبعد الجوال عن المعادن والمغناطيس والغطاء المغناطيسي</b>';
+ return t;
 }
 function renderQibla(){
  if(headingDeg==null){
-  $('compass').textContent=' اتجاه القبلة: '+Math.round(qiblaDeg)+'° من الشمال · اضغط للبوصلة';
+  $('compass').textContent=' اتجاه القبلة: '+Math.round(qiblaDeg)+'° من الشمال الحقيقي · اضغط للبوصلة';
   if($('qiblaView').classList.contains('on')){
    $('qiblaMsg').textContent='جارٍ تحديد الاتجاه…';
-   $('qiblaInfo').innerHTML='اتجاه القبلة من '+loc.name+': <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> من الشمال<br>ضع الجوال مسطحاً وحرّكه على شكل رقم 8 لمعايرة البوصلة';
+   $('qiblaInfo').innerHTML='اتجاه القبلة من '+loc.name+': <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> من الشمال الحقيقي<br>ضع الجوال مسطحاً وحرّكه على شكل رقم 8 لمعايرة البوصلة'+accText();
   }
   return;
  }
  var rel=signedDiff(qiblaDeg-headingDeg),absRel=Math.abs(rel);
- if(!qiblaAligned&&absRel<=6){qiblaAligned=true;if(navigator.vibrate)navigator.vibrate(90)}
- else if(qiblaAligned&&absRel>9)qiblaAligned=false;
+ var accOk=(compassAcc==null||(compassAcc>=0&&compassAcc<=20));
+ if(!qiblaAligned&&absRel<=3&&accOk){qiblaAligned=true;if(navigator.vibrate)navigator.vibrate(90)}
+ else if(qiblaAligned&&(absRel>5||!accOk))qiblaAligned=false;
  $('compass').textContent=' القبلة '+(qiblaAligned?'أمامك الآن ✓':'على بعد '+Math.round(absRel)+'°')+' ('+Math.round(qiblaDeg)+'°) · اضغط للبوصلة';
  /* rotate the rug by the shortest continuous path */
  if(prevRel==null)rugAngle=rel;else rugAngle+=signedDiff(rel-prevRel);
@@ -1019,29 +1053,47 @@ function renderQibla(){
  $('qiblaView').classList.toggle('aligned',qiblaAligned);
  $('qiblaMsg').textContent=qiblaAligned?'أنت باتجاه القبلة الآن':
    ('أدر الجوال '+(rel>0?'يميناً':'يساراً')+' '+Math.round(absRel)+'°');
- $('qiblaInfo').innerHTML='اتجاه القبلة: <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> · اتجاهك الآن: <b dir="ltr">'+Math.round(headingDeg)+'°</b><br>من '+loc.name+' · ضع الجوال مسطحاً بعيداً عن المعادن والمغناطيس';
+ var tiltWarn=compassTilt>40?'<br><b style="color:#b3261e">ضع الجوال مسطحاً أفقياً لقراءة أدق</b>':'';
+ $('qiblaInfo').innerHTML='اتجاه القبلة: <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> · اتجاهك الآن: <b dir="ltr">'+Math.round(headingDeg)+'°</b> من الشمال الحقيقي<br>من '+loc.name+' · ضع الجوال مسطحاً بعيداً عن المعادن والمغناطيس'+accText()+tiltWarn;
 }
 function onOrient(e){
  var isAbs=(e.type==='deviceorientationabsolute')||e.absolute===true;
  if(isAbs)gotAbsolute=true;
- else if(gotAbsolute)return; /* never let a relative event fight the absolute one */
+ else if(gotAbsolute&&e.webkitCompassHeading==null)return;
  var heading=null;
  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading)){
-  heading=e.webkitCompassHeading;
- }else if(e.alpha!=null){
-  /* azimuth of the phone's top edge, tilt-compensated by pitch (beta) */
+  if(e.webkitCompassAccuracy!=null&&!isNaN(e.webkitCompassAccuracy)){
+   compassAcc=e.webkitCompassAccuracy;
+   if(compassAcc<0){renderQibla();return} /* invalid reading: do not move the rug */
+  }
+  heading=e.webkitCompassHeading; /* magnetic north, clockwise */
+ }else if(e.alpha!=null&&(isAbs||!gotAbsolute)){
+  /* azimuth of the phone's top edge: east=-sin(alpha)cos(beta),
+     north=cos(alpha)cos(beta); gamma rolls around the top edge itself */
   var a=e.alpha*Math.PI/180,b=(e.beta||0)*Math.PI/180;
-  heading=norm360(Math.atan2(-Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b))*180/Math.PI);
+  heading=Math.abs(Math.cos(b))<0.02?norm360(360-e.alpha)
+    :norm360(Math.atan2(-Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b))*180/Math.PI);
  }
  if(heading==null||isNaN(heading))return;
+ if(e.beta!=null||e.gamma!=null){
+  var cb=Math.cos((e.beta||0)*Math.PI/180),cg=Math.cos((e.gamma||0)*Math.PI/180);
+  compassTilt=Math.acos(Math.max(-1,Math.min(1,cb*cg)))*180/Math.PI;
+ }
  var scr=(window.screen&&screen.orientation&&screen.orientation.angle)||window.orientation||0;
- heading=norm360(heading+scr);
- /* circular low-pass smoothing so the rug does not jitter */
- var r=heading*Math.PI/180,sx=Math.sin(r),sy=Math.cos(r);
- if(smoothX==null){smoothX=sx;smoothY=sy}
- else{smoothX+=0.18*(sx-smoothX);smoothY+=0.18*(sy-smoothY)}
+ /* magnetic -> true north, and screen-top direction */
+ heading=norm360(heading+scr+declDeg);
+ /* adaptive circular smoothing: fast when turning, calm when still */
+ var now=Date.now(),r=heading*Math.PI/180,sx=Math.sin(r),sy=Math.cos(r);
+ if(smoothX==null||now-lastSmoothAt>1500){smoothX=sx;smoothY=sy}
+ else{
+  var cur=norm360(Math.atan2(smoothX,smoothY)*180/Math.PI);
+  var diff=Math.abs(signedDiff(heading-cur));
+  var k=diff>25?0.65:(diff>8?0.45:0.28);
+  smoothX+=k*(sx-smoothX);smoothY+=k*(sy-smoothY);
+ }
+ lastSmoothAt=now;
  headingDeg=norm360(Math.atan2(smoothX,smoothY)*180/Math.PI);
- lastOrientAt=Date.now();
+ lastOrientAt=now;
  renderQibla();
 }
 window.addEventListener('deviceorientationabsolute',onOrient,true);
@@ -1056,7 +1108,7 @@ function openQibla(){
  qiblaTimer=setTimeout(function(){
   if(Date.now()-lastOrientAt>2400&&$('qiblaView').classList.contains('on')){
    $('qiblaMsg').textContent='حساس البوصلة لا يستجيب';
-   $('qiblaInfo').innerHTML='اتجاه القبلة من '+loc.name+': <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> من الشمال<br>حرّك الجوال على شكل رقم 8 للمعايرة، وأبعده عن المعادن والمغناطيس وأغطية الجوال المغناطيسية';
+   $('qiblaInfo').innerHTML='اتجاه القبلة من '+loc.name+': <b dir="ltr">'+Math.round(qiblaDeg)+'°</b> من الشمال الحقيقي<br>حرّك الجوال على شكل رقم 8 للمعايرة، وأبعده عن المعادن والمغناطيس وأغطية الجوال المغناطيسية'+accText();
   }
  },2600);
  renderQibla();
