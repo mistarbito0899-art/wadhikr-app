@@ -66,7 +66,7 @@ body.dark .wird-juz{background:linear-gradient(165deg,rgba(24,64,46,.95),rgba(10
 :root{--bg:#eef6ea;--card:#ffffff;--ink:#123d2b;--mut:#5c7a68;--acc:#0b5d3b;--acc2:#dff0d2;--gold:#c9a227;--fs:16px;--font:'IBM Plex Sans Arabic',sans-serif}
 body.dark{--bg:#0a1f16;--card:#123528;--ink:#e8f5e9;--mut:#9fc3ab;--acc:#2e9e68;--acc2:#17452f;--gold:#e3c565}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs)}
-body{padding:calc(var(--twsa-safe-area-inset-top,0px) + 10px) 14px calc(var(--twsa-safe-area-inset-bottom,0px) + 96px)}
+body{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 96px)}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 h1{font-size:34px;margin:0;color:var(--acc);font-weight:700}
 .glass{background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 14px rgba(11,93,59,.18),inset 0 2px 3px #fff,inset 0 -4px 8px rgba(11,93,59,.15);backdrop-filter:blur(6px)}
@@ -81,7 +81,7 @@ body.dark .hero{background:linear-gradient(160deg,#17452f,#0f3524)}
 .tasbih .word{font-size:30px;font-weight:700;color:var(--acc);transition:transform .45s;transform-style:preserve-3d;text-align:center}
 .tasbih .dots{letter-spacing:6px;color:var(--gold);font-size:12px;margin-top:8px}
 .compass{font-size:13px;color:var(--mut);text-align:center;margin-top:6px;cursor:pointer}
-#qiblaView{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;background:linear-gradient(180deg,#dcefd2,#eef6ea 55%,#dcefd2);padding:calc(var(--twsa-safe-area-inset-top,0px) + 14px) 16px calc(var(--twsa-safe-area-inset-bottom,0px) + 16px);overflow:hidden}
+#qiblaView{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;background:linear-gradient(180deg,#dcefd2,#eef6ea 55%,#dcefd2);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow:hidden}
 body.dark #qiblaView{background:linear-gradient(180deg,#0d2b1c,#0a1f16 55%,#0d2b1c)}
 #qiblaView.on{display:flex}
 #qiblaView .qhead{width:100%;display:flex;align-items:center;justify-content:space-between}
@@ -112,7 +112,7 @@ body.dark #qiblaView{background:linear-gradient(180deg,#0d2b1c,#0a1f16 55%,#0d2b
 .mini{text-align:center;cursor:pointer}
 .mini .ic{width:54px;height:54px;border-radius:18px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--acc)}
 .ad{border:2px dashed var(--gold);border-radius:16px;padding:12px;text-align:center;color:var(--mut);font-size:14px;margin-bottom:14px;background:var(--card)}
-nav{position:fixed;left:14px;right:14px;bottom:calc(var(--twsa-safe-area-inset-bottom,0px) + 12px);border-radius:30px;display:flex;justify-content:space-around;padding:8px;z-index:30}
+nav{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);border-radius:30px;display:flex;justify-content:space-around;padding:8px;z-index:30}
 nav button{background:none;border:none;font-family:var(--font);color:var(--ink);font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav .ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--acc)}
 nav button.on .ic{background:var(--acc2)}
@@ -203,7 +203,7 @@ button.adh-count.done .adh-num{color:#7a5b00;background:radial-gradient(circle a
 #mushaf{position:fixed;inset:0;background:#f2f7ec;z-index:50;display:none;overflow:hidden}
 body.dark #mushaf{background:#0d2419}
 #mushaf.on{display:block}
-#page{position:absolute;inset:0;padding:calc(var(--twsa-safe-area-inset-top,0px) + 34px) 16px calc(var(--twsa-safe-area-inset-bottom,0px) + 40px);display:flex;flex-direction:column}
+#page{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 34px) 16px calc(env(safe-area-inset-bottom,0px) + 40px);display:flex;flex-direction:column}
 #pageHead{display:flex;justify-content:space-between;color:var(--acc);font-size:15px;margin-bottom:6px}
 #pageText{font-family:'UthmanicHafs','Amiri Quran','Scheherazade New',serif;text-align:justify;line-height:2.05;flex:1;overflow:hidden;color:#14261c}
 body.dark #pageText{color:#e8f5e9}
@@ -218,8 +218,8 @@ body.dark #pageText .ayah-num{color:#dff5df;background:radial-gradient(circle at
 #pageNum{text-align:center;color:var(--acc);font-weight:700}
 .tools{position:absolute;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
 .tools.show{opacity:1;pointer-events:auto}
-#toolsTop{top:calc(var(--twsa-safe-area-inset-top,0px) + 8px)}
-#toolsBot{bottom:calc(var(--twsa-safe-area-inset-bottom,0px) + 8px);flex-direction:column;gap:8px}
+#toolsTop{top:calc(env(safe-area-inset-top,0px) + 8px)}
+#toolsBot{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);flex-direction:column;gap:8px}
 .tools .iconbtn{width:42px;height:42px;font-size:18px}
 .pill{border-radius:22px;padding:8px 16px;color:var(--acc);font-weight:700}
 #surahPill{font-size:13px;padding:5px 12px;font-weight:600;max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -235,8 +235,8 @@ body.dark #pageText .ayah-num{color:#dff5df;background:radial-gradient(circle at
 .ramBox b{display:block;font-size:28px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
 .ramBox span{font-size:13px;color:#f3e5c3}
 #ramadanDay{font-size:30px;font-weight:700;color:#f3e5c3;display:none}
-#preToast{position:fixed;top:calc(var(--twsa-safe-area-inset-top,0px) + 14px);left:16px;right:16px;z-index:90;background:var(--acc);color:#fff;border:2px solid var(--gold);border-radius:20px;padding:16px;text-align:center;font-size:19px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.3);display:none;cursor:pointer}
-#appToast{position:fixed;left:50%;bottom:calc(var(--twsa-safe-area-inset-bottom,0px) + 110px);transform:translate(-50%,16px);z-index:120;max-width:min(92vw,480px);background:linear-gradient(160deg,#0b5d3b,#08452c);color:#fff;border:1.5px solid var(--gold);border-radius:18px;padding:13px 20px;text-align:center;font-size:16px;font-weight:700;box-shadow:0 12px 28px rgba(0,0,0,.32),inset 0 2px 3px rgba(255,255,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#preToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;z-index:90;background:var(--acc);color:#fff;border:2px solid var(--gold);border-radius:20px;padding:16px;text-align:center;font-size:19px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.3);display:none;cursor:pointer}
+#appToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);transform:translate(-50%,16px);z-index:120;max-width:min(92vw,480px);background:linear-gradient(160deg,#0b5d3b,#08452c);color:#fff;border:1.5px solid var(--gold);border-radius:18px;padding:13px 20px;text-align:center;font-size:16px;font-weight:700;box-shadow:0 12px 28px rgba(0,0,0,.32),inset 0 2px 3px rgba(255,255,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #appToast.on{opacity:1;transform:translate(-50%,0)}
 .preRow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .preChip{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--acc2);color:var(--acc);border-radius:16px;padding:12px 2px;font-weight:700;cursor:pointer}
@@ -245,9 +245,9 @@ body.dark #pageText .ayah-num{color:#dff5df;background:radial-gradient(circle at
 :root{--bg:#edf6e9;--card:#ffffff;--ink:#0b3d2c;--mut:#5a7267;--acc:#0a5c3f;--acc2:#c9ecd9;--gold:#c9a227}
 body.dark{--bg:#05130d;--card:#0d2b1e;--ink:#eafff2;--mut:#9fc3ab;--acc:#34d399;--acc2:#123528}
 html,body{overflow-x:hidden}
-body{max-width:672px;margin:0 auto;padding:calc(var(--twsa-safe-area-inset-top,0px) + 10px) 14px calc(var(--twsa-safe-area-inset-bottom,0px) + 144px)}
+body{max-width:672px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 144px)}
 @media(min-width:768px){body{max-width:768px}}
-header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:6px 0}
+header{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:6px 0}
 h1{font-size:clamp(2rem,9vw,2.6rem);line-height:1.15}
 .headsub{color:var(--mut);font-size:13px;margin-top:2px}
 .headbtns{display:flex;gap:8px}
@@ -264,7 +264,7 @@ body.dark .iconbtn{background:radial-gradient(circle at 32% 22%,rgba(255,255,255
 .prayer.next .pic{color:#064e3b}
 .count .big{font-size:clamp(30px,10vw,44px)}
 .mini .ic{width:clamp(36px,10vw,42px);height:clamp(36px,10vw,42px);margin:0 auto 5px;border-radius:50%;position:relative;overflow:hidden;color:#0a5c3f;background:radial-gradient(circle at 32% 22%,#fff,#e9f9c8 45%,#cdea9e 75%,#a8d97a);box-shadow:inset 0 2px 3px #fff,inset 0 -5px 8px rgba(10,92,63,.28),0 6px 14px rgba(10,92,63,.2)}
-#bottomBar{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,672px);bottom:calc(var(--twsa-safe-area-inset-bottom,0px) + 10px);display:flex;gap:10px;align-items:center;padding:0 14px;z-index:30}
+#bottomBar{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,672px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:10px;align-items:center;padding:0 14px;z-index:30}
 nav{position:static;flex:1;border-radius:999px;padding:8px 6px;background:rgba(255,255,255,.86);box-shadow:0 10px 26px rgba(10,92,63,.22),inset 0 2px 3px #fff}
 body.dark nav{background:rgba(13,43,30,.9)}
 nav button{flex:1;font-size:11px;min-width:0}
@@ -273,7 +273,7 @@ nav .ic .lic{width:22px;height:22px}
 nav button.on .ic{background:#c9ecd9;box-shadow:inset 0 2px 3px #fff,inset 0 -4px 7px rgba(10,92,63,.25)}
 #quizFab{width:clamp(48px,13.5vw,54px);height:clamp(48px,13.5vw,54px);flex:none;border:none;border-radius:50%;background:linear-gradient(160deg,#0a5c3f,#064e3b);color:#a3e635;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(6,78,59,.4),inset 0 2px 3px rgba(255,255,255,.5);cursor:pointer}
 #quizFab .lic{width:26px;height:26px}
-#drawer{position:fixed;top:0;right:0;height:100dvh;width:78%;max-width:320px;background:var(--card);z-index:80;transform:translateX(105%);transition:transform .3s;padding:calc(var(--twsa-safe-area-inset-top,0px) + 18px) 16px 20px;box-shadow:-12px 0 30px rgba(0,0,0,.25);overflow-y:auto}
+#drawer{position:fixed;top:0;right:0;height:100dvh;width:78%;max-width:320px;background:var(--card);z-index:80;transform:translateX(105%);transition:transform .3s;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 20px;box-shadow:-12px 0 30px rgba(0,0,0,.25);overflow-y:auto}
 #drawer.on{transform:none}
 #scrim{position:fixed;inset:0;background:rgba(4,30,20,.45);z-index:70;display:none}
 #scrim.on{display:block}
@@ -1503,6 +1503,7 @@ if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent=
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 setTimeout(function(){var sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(function(){sp.remove()},700)}},5000);
 document.addEventListener('click',function(){var sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(function(){sp.remove()},700)}},{once:true});
+
 </script>
 </body>
 </html>
