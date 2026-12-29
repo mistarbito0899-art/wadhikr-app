@@ -1516,7 +1516,7 @@ syncNative();
 </script>
 <script src="quran-data.js"></script>
 <script src="prophets-data.js"></script>
-<script src="quiz-data.js"></script>
+<script src="quiz-data-v25.js"></script>
 <script>
 /* adhkar */
 var ADHKAR=[
@@ -1692,6 +1692,8 @@ setInterval(function(){var d=new Date().toDateString();if(d!==propLockDay){propL
 /* quiz: large offline bank, shuffled bag with seen memory, levels */
 var QUIZ=(typeof QUIZ_BANK!=='undefined'&&QUIZ_BANK.length)?QUIZ_BANK:[{q:'كم عدد سور القرآن؟',o:['110','114','120'],a:1,c:'قرآن',l:1}];
 var qScore=store.get('quizScore',0);
+var QUIZ_BANK_VERSION=25;
+if(store.get('quizBankVersion',0)!==QUIZ_BANK_VERSION){store.set('quizSeen',[]);store.set('quizBankVersion',QUIZ_BANK_VERSION)}
 var qSeen=store.get('quizSeen',[]); if(!Array.isArray(qSeen))qSeen=[];
 var qCur=-1,qAnswered=false;
 var QUIZ_PTS={1:10,2:20,3:30};
@@ -2112,7 +2114,7 @@ if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v24').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v25').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data-v25.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
