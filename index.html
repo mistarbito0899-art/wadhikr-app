@@ -326,6 +326,15 @@ nav button.on .ic{background:#c9ecd9;box-shadow:inset 0 2px 3px #fff,inset 0 -4p
 .ditem{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;font-family:var(--font);font-size:16px;color:var(--ink);padding:9px 4px;cursor:pointer;text-align:right}
 .ditem .dic{width:34px;height:34px;flex:none;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;color:#0a5c3f;background:radial-gradient(circle at 32% 22%,#fff,#e9f9c8 50%,#a8d97a);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 7px rgba(10,92,63,.3)}
 .tools .iconbtn{width:40px;height:40px}
+
+#page{padding-top:calc(var(--sat) + 64px)}
+#pageHead{justify-content:center;min-height:22px}
+#surahInfo{display:none}
+#toolsBot .mushaf-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+#toolsBot .mushaf-actions .iconbtn{flex:0 0 54px;width:54px;height:54px;min-width:54px;aspect-ratio:1;border-radius:50%}
+#toolsBot .mushaf-actions .iconbtn svg{width:25px;height:25px}
+#toolsBot .correction-pill{flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;font-size:15px;line-height:1;padding:17px 8px;border-radius:999px}
+#toolsTop .iconbtn{flex:0 0 44px;width:44px;height:44px;aspect-ratio:1}
 button.act,button.ghost{box-shadow:0 4px 0 rgba(6,78,59,.45)}
 button.act:active,button.ghost:active{transform:translateY(4px);box-shadow:none}
 
@@ -729,9 +738,9 @@ body.design-safa nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;bor
       <input type="range" min="1" max="604" value="1" id="pageSlider" onchange="goPage(+this.value)">
       <div id="sliderInfo" class="cnt"></div>
     </div>
-    <div class="row" style="width:100%">
+    <div class="mushaf-actions">
       <button class="iconbtn glass" id="playBtn" onclick="toggleAudio()" aria-label="تلاوة"><svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
-      <span class="pill glass">تصحيح التلاوة · قريباً</span>
+      <span class="pill glass correction-pill" aria-label="تصحيح التلاوة قريباً">تصحيح التلاوة · قريباً</span>
       <button class="iconbtn glass" onclick="openIndex()" aria-label="فهرس"><svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
     </div>
   </div>
@@ -1705,9 +1714,10 @@ function openIndex(){
 }
 var audioToken=0,audioRetries=0,audioNoTiming=false;
 function nativePlayer(){return window.WathakrNative&&WathakrNative.playRecitation?WathakrNative:null}
+function setPlayIcon(playing){var b=$('playBtn');if(!b)return;b.setAttribute('aria-label',playing?'إيقاف التلاوة':'تشغيل التلاوة');b.innerHTML=playing?'<svg class="lic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>':'<svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>'}
 function stopAudio(){audioToken++;if(nativePlayer()){try{WathakrNative.stopRecitation()}catch(e){}}
  if(audioEl&&audioEl.pause){audioEl.pause();audioEl.onended=null;audioEl.onerror=null}
- audioEl=null;audioIdx=-1;$('playBtn').textContent='';
+ audioEl=null;audioIdx=-1;setPlayIcon(false);
  document.querySelectorAll('.ayah').forEach(function(a){a.classList.remove('playing')})}
 function playAyah(i,ev){
  if(ev){ev.stopPropagation();ev.preventDefault()}
@@ -1737,7 +1747,7 @@ function playNext(isRetry){
  var file=('000'+vk[0]).slice(-3)+('000'+vk[1]).slice(-3)+'.mp3';
  document.querySelectorAll('.ayah').forEach(function(a){a.classList.remove('playing')});
  var el=$('ayah'+audioIdx);if(el)el.classList.add('playing');
- $('playBtn').textContent='⏸';
+ setPlayIcon(true);
  var surahNo=parseInt(vk[0],10);
  var rec=curReciter();
  audioNoTiming=false;
@@ -1831,7 +1841,7 @@ if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v19').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v20').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
