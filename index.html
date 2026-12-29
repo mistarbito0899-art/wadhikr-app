@@ -113,20 +113,20 @@ body.dark #qiblaView{background:linear-gradient(180deg,#0d2b1c,#0a1f16 55%,#0d2b
 #calendarView{position:fixed;inset:0;z-index:65;display:none;flex-direction:column;background:radial-gradient(circle at 12% 0%,rgba(201,162,39,.28),transparent 34%),radial-gradient(circle at 92% 18%,rgba(46,158,104,.32),transparent 38%),linear-gradient(180deg,#e7f4dc,#f4fbf0 52%,#dcefd2);padding:calc(var(--sat) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 18px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 body.dark #calendarView{background:radial-gradient(circle at 12% 0%,rgba(227,197,101,.18),transparent 34%),radial-gradient(circle at 92% 18%,rgba(46,158,104,.28),transparent 38%),linear-gradient(180deg,#0d2b1c,#081a12 55%,#0d2b1c)}
 #calendarView.on{display:flex}
-#calendarView .chead{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#calendarView .chead{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 #calendarView h2{margin:0;color:var(--acc);font-size:27px;display:flex;align-items:center;gap:10px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 body.dark #calendarView h2{text-shadow:none}
 .cal-icon{width:46px;height:46px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(201,162,39,.45) 48%,rgba(11,93,59,.28));border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 16px rgba(11,93,59,.28),inset 0 2px 3px #fff,inset 0 -6px 10px rgba(11,93,59,.28);backdrop-filter:blur(8px)}
 .cal-icon svg{width:29px;height:29px;filter:drop-shadow(0 2px 2px rgba(11,93,59,.35))}
 #calendarView .iconbtn{width:50px;height:50px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(223,240,210,.45));border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 16px rgba(11,93,59,.24),inset 0 2px 3px #fff,inset 0 -6px 10px rgba(11,93,59,.2);backdrop-filter:blur(8px)}
 body.dark #calendarView .iconbtn{background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border-color:rgba(255,255,255,.28)}
-.cal-today{position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(46,158,104,.92),rgba(11,93,59,.96) 55%,rgba(7,64,40,.98));color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:26px;padding:18px 16px;text-align:center;margin-bottom:14px;box-shadow:0 16px 32px rgba(11,93,59,.34),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -12px 22px rgba(0,0,0,.22);backdrop-filter:blur(10px)}
+.cal-today{flex:none;min-height:154px;position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(46,158,104,.92),rgba(11,93,59,.96) 55%,rgba(7,64,40,.98));color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:26px;padding:18px 16px;text-align:center;margin-bottom:14px;box-shadow:0 16px 32px rgba(11,93,59,.34),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -12px 22px rgba(0,0,0,.22);backdrop-filter:blur(10px)}
 .cal-today:before{content:"";position:absolute;inset:-45% -20% auto;height:75%;background:radial-gradient(ellipse at center,rgba(255,255,255,.5),transparent 68%);transform:rotate(-7deg);pointer-events:none}
 .cal-today:after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 1px rgba(201,162,39,.35);pointer-events:none}
-.cal-today .cal-weekday{position:relative;font-size:29px;font-weight:900;text-shadow:0 2px 5px rgba(0,0,0,.28)}
+.cal-today .cal-weekday{position:relative;line-height:1.35;font-size:29px;font-weight:900;text-shadow:0 2px 5px rgba(0,0,0,.28)}
 .cal-today .cal-full{position:relative;font-size:17px;line-height:1.9;margin-top:3px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
-.cal-card{background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.42));border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:15px;margin-bottom:14px;box-shadow:0 14px 30px rgba(11,93,59,.18),inset 0 2px 3px #fff,inset 0 -10px 20px rgba(11,93,59,.1);backdrop-filter:blur(12px)}
-body.dark .cal-card{background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.24);box-shadow:0 14px 30px rgba(0,0,0,.32),inset 0 2px 3px rgba(255,255,255,.22)}
+.cal-card{flex:none;background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.42));border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:15px;margin-bottom:14px;box-shadow:0 14px 30px rgba(11,93,59,.18),inset 0 2px 3px #fff,inset 0 -10px 20px rgba(11,93,59,.1);backdrop-filter:blur(12px)}
+body.dark .cal-card{flex:none;background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.24);box-shadow:0 14px 30px rgba(0,0,0,.32),inset 0 2px 3px rgba(255,255,255,.22)}
 .cal-title{font-size:20px;font-weight:900;color:var(--acc);text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.75)}
 body.dark .cal-title{text-shadow:none}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
