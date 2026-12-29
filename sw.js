@@ -1,8 +1,8 @@
-const CACHE='wadhikr-v23';
+const CACHE='wadhikr-v24';
 const RECITER_CACHE='wadhikr-reciter-dussary-v1';
 const STORIES_CACHE='wadhikr-stories-v1';
 const KEEP=[CACHE,RECITER_CACHE,STORIES_CACHE];
-const CORE=['./','index.html','manifest.webmanifest','icon.svg','fonts.css','quran-data.js','prophets-data.js'];
+const CORE=['./','index.html','manifest.webmanifest','icon.svg','fonts.css','quran-data.js','prophets-data.js','quiz-data.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>KEEP.indexOf(k)<0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 async function audioFromCache(cacheName,request,contentType,cacheOnFetch){

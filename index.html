@@ -1516,6 +1516,7 @@ syncNative();
 </script>
 <script src="quran-data.js"></script>
 <script src="prophets-data.js"></script>
+<script src="quiz-data.js"></script>
 <script>
 /* adhkar */
 var ADHKAR=[
@@ -1688,39 +1689,47 @@ renderProphets();
 var propLockDay=new Date().toDateString();
 setInterval(function(){var d=new Date().toDateString();if(d!==propLockDay){propLockDay=d;renderProphets()}},60000);
 
-/* quiz */
-var QUIZ=[
- ['كم عدد أجزاء القرآن الكريم؟',['30 جزءاً','20 جزءاً','40 جزءاً'],0],
- ['في أي شهر أُنزل القرآن؟',['شعبان','رمضان','محرم'],1],
- ['كم عدد سور القرآن؟',['110','114','120'],1],
- ['ما أول سورة في المصحف؟',['البقرة','الفاتحة','يس'],1],
- ['ليلة القدر خير من كم شهر؟',['100','500','1000'],2],
- ['كم عدد أبواب الجنة؟',['7','8','9'],1],
- ['أطول سورة في القرآن؟',['آل عمران','النساء','البقرة'],2]];
-var qDay=new Date().getDate()%QUIZ.length,qScore=store.get('quizScore',0);
+/* quiz: large offline bank, shuffled bag with seen memory, levels */
+var QUIZ=(typeof QUIZ_BANK!=='undefined'&&QUIZ_BANK.length)?QUIZ_BANK:[{q:'كم عدد سور القرآن؟',o:['110','114','120'],a:1,c:'قرآن',l:1}];
+var qScore=store.get('quizScore',0);
+var qSeen=store.get('quizSeen',[]); if(!Array.isArray(qSeen))qSeen=[];
+var qCur=-1,qAnswered=false;
+var QUIZ_PTS={1:10,2:20,3:30};
+var QUIZ_LVL={1:'سهل',2:'متوسط',3:'صعب'};
+function quizPick(){
+ var unseen=[];
+ for(var i=0;i<QUIZ.length;i++)if(qSeen.indexOf(i)<0&&i!==qCur)unseen.push(i);
+ if(!unseen.length){qSeen=qCur>=0?[qCur]:[];store.set('quizSeen',qSeen);
+  for(var j=0;j<QUIZ.length;j++)if(j!==qCur)unseen.push(j);}
+ qCur=unseen[Math.floor(Math.random()*unseen.length)];
+ qSeen.push(qCur); if(qSeen.length>QUIZ.length)qSeen=qSeen.slice(-QUIZ.length);
+ store.set('quizSeen',qSeen); qAnswered=false;
+}
+function quizNext(){quizPick();renderQuiz()}
 var quizTrophy='<span class="quiz-trophy" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="quizGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".35" stop-color="#f3d36b"/><stop offset=".7" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6d14"/></linearGradient></defs><path d="M14 8h36v14c0 12-8 20-18 20S14 34 14 22z" fill="url(#quizGold)" stroke="#7c5f0d" stroke-width="2"/><path d="M14 13H7c0 10 5 16 12 17M50 13h7c0 10-5 16-12 17" fill="none" stroke="url(#quizGold)" stroke-width="5" stroke-linecap="round"/><path d="M27 42h10l2 8H25zM18 56h28l-3-6H21z" fill="url(#quizGold)" stroke="#7c5f0d" stroke-width="2" stroke-linejoin="round"/><path d="M22 13c1 8 4 14 9 18" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round"/><path d="M32 17l2.2 4.8 5.3.7-3.9 3.6 1 5.2-4.6-2.6-4.6 2.6 1-5.2-3.9-3.6 5.3-.7z" fill="#fff7d6" stroke="#8a6d14" stroke-width="1.4" stroke-linejoin="round"/></svg></span>';
-function quizHead(){return '<div class="quiz-head">'+quizTrophy+'<div><h3 class="quiz-title">مسابقة اليوم</h3><div class="quiz-sub">سؤال جديد كل يوم · الإجابة الصحيحة 10 نقاط</div></div></div>'}
+function quizHead(q){return '<div class="quiz-head">'+quizTrophy+'<div><h3 class="quiz-title">مسابقة اليوم</h3><div class="quiz-sub">'+QUIZ.length+' سؤالاً دينياً · '+(q?escHtml(q.c)+' · '+QUIZ_LVL[q.l]+' · '+QUIZ_PTS[q.l]+' نقطة':'')+'</div></div></div>'}
 function quizScorePill(){return '<span class="quiz-score">★ نقاطك: '+qScore+'</span>'}
 function renderQuiz(){
- var q=QUIZ[qDay],letters=['أ','ب','ج','د'];
- $('quizBox').innerHTML=quizHead()+'<p class="quiz-question">'+q[0]+'</p><div class="quiz-options">'+
- q[1].map(function(o,i){return '<button class="quiz-option" onclick="answerQuiz('+i+')"><span class="quiz-letter">'+letters[i]+'</span><span class="quiz-text">'+o+'</span><span class="quiz-mark"></span></button>'}).join('')+
+ if(qCur<0||qCur>=QUIZ.length)quizPick();
+ var q=QUIZ[qCur],letters=['أ','ب','ج'];
+ $('quizBox').innerHTML=quizHead(q)+'<p class="quiz-question">'+escHtml(q.q)+'</p><div class="quiz-options">'+
+ q.o.map(function(o,i){return '<button class="quiz-option" onclick="answerQuiz('+i+')"><span class="quiz-letter">'+letters[i]+'</span><span class="quiz-text">'+escHtml(o)+'</span><span class="quiz-mark"></span></button>'}).join('')+
  '</div><div class="quiz-foot">'+quizScorePill()+'</div><div id="quizFeedback"></div>';
 }
 function answerQuiz(i){
- var q=QUIZ[qDay],ok=i===q[2];
+ if(qAnswered)return; qAnswered=true;
+ var q=QUIZ[qCur],ok=i===q.a,pts=QUIZ_PTS[q.l]||10;
  var opts=$('quizBox').querySelectorAll('.quiz-option');
- if(!opts.length||opts[0].disabled)return;
  opts.forEach(function(b,j){
   b.disabled=true;
-  if(j===q[2]){b.classList.add('correct');b.querySelector('.quiz-mark').textContent='✓'}
+  if(j===q.a){b.classList.add('correct');b.querySelector('.quiz-mark').textContent='✓'}
   else if(j===i){b.classList.add('wrong');b.querySelector('.quiz-mark').textContent='✕'}
   else b.classList.add('dim');
  });
- if(ok){qScore+=10;store.set('quizScore',qScore)}
+ if(ok){qScore+=pts;store.set('quizScore',qScore)}
  var foot=$('quizBox').querySelector('.quiz-foot');
  if(foot)foot.innerHTML=quizScorePill();
- $('quizFeedback').innerHTML='<div class="quiz-result '+(ok?'ok':'no')+'">'+(ok?'أحسنت! إجابة صحيحة 🎉':'ليست الإجابة الصحيحة · الصواب: '+q[1][q[2]])+'</div><button class="act quiz-next" onclick="qDay=(qDay+1)%QUIZ.length;renderQuiz()">السؤال التالي</button>';
+ $('quizFeedback').innerHTML='<div class="quiz-result '+(ok?'ok':'no')+'">'+(ok?'أحسنت! إجابة صحيحة 🎉 +'+pts+' نقطة':'ليست الإجابة الصحيحة · الصواب: '+escHtml(q.o[q.a]))+'</div><button class="act quiz-next" onclick="quizNext()">السؤال التالي</button>';
 }
 
 /* wird: 30-juz khatma progress, same as iPhone */
@@ -2103,7 +2112,7 @@ if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v23').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v24').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
