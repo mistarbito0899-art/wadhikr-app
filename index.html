@@ -170,6 +170,14 @@ button.act.radio-btn:active{transform:translateY(1px)}
 .radio-play svg{width:17px;height:17px;fill:currentColor;stroke:none;filter:drop-shadow(0 1px 1px rgba(11,93,59,.4))}
 .radio-live{color:#c9a227}
 button.ghost{background:var(--acc2);color:var(--acc);border:none;border-radius:14px;padding:11px 18px;font-family:var(--font);font-size:16px;cursor:pointer}
+
+.city-search-row{display:flex;gap:8px;margin:8px 0}
+.city-search-row input{flex:1;min-width:0;padding:11px;border-radius:14px;border:1px solid var(--acc2);font-family:var(--font);font-size:16px;background:var(--card);color:var(--ink)}
+.city-result{display:block;width:100%;text-align:right;margin:7px 0;padding:11px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.55);background:linear-gradient(150deg,rgba(255,255,255,.72),rgba(220,240,226,.55));color:var(--ink);font-family:var(--font);box-shadow:0 8px 18px rgba(11,93,59,.16),inset 0 2px 3px rgba(255,255,255,.8)}
+body.dark .city-result{background:linear-gradient(150deg,rgba(30,60,45,.85),rgba(12,35,25,.8));color:var(--ink)}
+.city-result b{font-size:16px}.city-result span{display:block;font-size:13px;color:var(--mut);margin-top:3px;line-height:1.6}
+.city-manual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.city-manual input{width:100%;box-sizing:border-box;padding:11px;border-radius:14px;border:1px solid var(--acc2);font-family:var(--font);font-size:15px;background:var(--card);color:var(--ink)}
 select,input[type=range]{width:100%;padding:10px;border-radius:12px;border:1px solid var(--acc2);font-family:var(--font);font-size:16px;background:var(--card);color:var(--ink)}
 .dhikr{font-family:'Amiri',serif;font-size:22px;line-height:2;text-align:center;color:var(--ink)}
 /* adhkar glass 3D redesign */
@@ -628,9 +636,25 @@ body.design-safa nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;bor
     <input type="range" min="85" max="130" value="100" id="fsRange" oninput="setFs(this.value)">
   </div>
   <div class="card">
-    <h3>المدينة</h3>
-    <p class="cnt">الافتراضي: موقعك التلقائي. أو اختر مدينة من العالم:</p>
+    <h3>المدينة — جميع دول ومدن العالم</h3>
+    <p class="cnt">ابحث بالعربية أو الإنجليزية عن أي دولة أو مدينة في العالم، ثم اضغط النتيجة. البحث يحتاج إنترنت مرة واحدة، وبعد الاختيار تُحفظ المدينة وتعمل المواقيت والقبلة دون إنترنت.</p>
+    <div class="city-search-row">
+      <input id="citySearch" type="search" placeholder="مثال: أوكلاند أو Auckland" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();searchWorldCity()}">
+      <button class="act" onclick="searchWorldCity()">بحث</button>
+    </div>
+    <p class="cnt" id="citySearchStatus">مدينتك الحالية محفوظة وتعمل دون إنترنت.</p>
+    <div id="cityResults"></div>
+    <p class="cnt">مدن محفوظة سريعة:</p>
     <select id="citySel" onchange="pickCity(this.value)"></select>
+    <div style="height:10px"></div>
+    <p class="cnt">أو أدخل الإحداثيات يدوياً:</p>
+    <div class="city-manual">
+      <input id="manualCityName" type="text" placeholder="اسم المدينة والدولة">
+      <input id="manualTz" type="text" placeholder="المنطقة الزمنية مثال Asia/Riyadh" dir="ltr">
+      <input id="manualLat" type="number" step="any" min="-90" max="90" placeholder="خط العرض Latitude" dir="ltr">
+      <input id="manualLng" type="number" step="any" min="-180" max="180" placeholder="خط الطول Longitude" dir="ltr">
+    </div>
+    <button class="ghost" style="width:100%" onclick="pickManualCity()">اعتماد الإحداثيات اليدوية</button>
     <div style="height:10px"></div>
     <button class="act" onclick="autoLocate()"><svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> استخدام موقعي تلقائياً</button>
   </div>
@@ -858,6 +882,59 @@ $('tasbih').onclick=nextWord;setInterval(nextWord,4000);
 var CITIES=[['أبها، السعودية',18.2164,42.5053,'Asia/Riyadh'],['خميس مشيط، السعودية',18.3064,42.7297,'Asia/Riyadh'],['الرياض، السعودية',24.7136,46.6753,'Asia/Riyadh'],['جدة، السعودية',21.4858,39.1925,'Asia/Riyadh'],['مكة المكرمة، السعودية',21.4225,39.8262,'Asia/Riyadh'],['المدينة المنورة، السعودية',24.5247,39.5692,'Asia/Riyadh'],['الدمام، السعودية',26.4207,50.0888,'Asia/Riyadh'],['دبي، الإمارات',25.2048,55.2708,'Asia/Dubai'],['أبوظبي، الإمارات',24.4539,54.3773,'Asia/Dubai'],['الدوحة، قطر',25.2854,51.5310,'Asia/Qatar'],['الكويت، الكويت',29.3759,47.9774,'Asia/Kuwait'],['المنامة، البحرين',26.2285,50.5860,'Asia/Bahrain'],['مسقط، عُمان',23.5880,58.3829,'Asia/Muscat'],['القاهرة، مصر',30.0444,31.2357,'Africa/Cairo'],['عمّان، الأردن',31.9454,35.9284,'Asia/Amman'],['بيروت، لبنان',33.8938,35.5016,'Asia/Beirut'],['دمشق، سوريا',33.5138,36.2765,'Asia/Damascus'],['بغداد، العراق',33.3152,44.3661,'Asia/Baghdad'],['صنعاء، اليمن',15.3694,44.1910,'Asia/Aden'],['الخرطوم، السودان',15.5007,32.5599,'Africa/Khartoum'],['طرابلس، ليبيا',32.8966,13.1938,'Africa/Tripoli'],['تونس، تونس',36.8065,10.1815,'Africa/Tunis'],['الجزائر، الجزائر',36.7538,3.0588,'Africa/Algiers'],['الرباط، المغرب',34.0209,-6.8416,'Africa/Casablanca'],['إسطنبول، تركيا',41.0082,28.9784,'Europe/Istanbul'],['لندن، بريطانيا',51.5074,-0.1278,'Europe/London'],['باريس، فرنسا',48.8566,2.3522,'Europe/Paris'],['برلين، ألمانيا',52.5200,13.4050,'Europe/Berlin'],['نيويورك، أمريكا',40.7128,-74.0060,'America/New_York'],['تورونتو، كندا',43.6532,-79.3832,'America/Toronto'],['سيدني، أستراليا',-33.8688,151.2093,'Australia/Sydney'],['كوالالمبور، ماليزيا',3.1390,101.6869,'Asia/Kuala_Lumpur'],['جاكرتا، إندونيسيا',-6.2088,106.8456,'Asia/Jakarta'],['كراتشي، باكستان',24.8608,67.0011,'Asia/Karachi'],['دكا، بنغلاديش',23.8103,90.4125,'Asia/Dhaka'],['نيودلهي، الهند',28.6139,77.2090,'Asia/Kolkata']];
 var citySel=$('citySel');citySel.innerHTML='<option value="-1">موقعي التلقائي</option>'+CITIES.map(function(c,i){return '<option value="'+i+'">'+c[0]+'</option>'}).join('');
 var loc=store.get('loc',{lat:18.2164,lng:42.5053,name:'أبها، السعودية',tz:'Asia/Riyadh'});
+function validTz(tz){try{new Intl.DateTimeFormat('en',{timeZone:tz});return true}catch(e){return false}}
+function locTz(){return (loc&&loc.tz&&validTz(loc.tz))?loc.tz:Intl.DateTimeFormat().resolvedOptions().timeZone}
+function locNowParts(){var p={},d=new Date();try{new Intl.DateTimeFormat('en-US',{timeZone:locTz(),year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(d).forEach(function(x){p[x.type]=+x.value})}catch(e){p={year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate(),hour:d.getHours(),minute:d.getMinutes(),second:d.getSeconds()}}p.hour=p.hour%24;return p}
+function locNow(){var p=locNowParts();return new Date(p.year,p.month-1,p.day,p.hour,p.minute,p.second)}
+function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var worldResults=[];
+function setWorldLoc(name,lat,lng,tz,manual){
+ loc={lat:+lat,lng:+lng,name:name,tz:tz};store.set('loc',loc);store.set('locManual',manual!==false);
+ announced={};preAnnounced={};ramadanCheckedDay='';
+ if(typeof computeRamadanTarget==='function')computeRamadanTarget();
+ fetchTimes();updateDateHeader();if(typeof updateRamadan==='function')updateRamadan();
+ if($('calendarView')&&$('calendarView').classList.contains('on')){calHijriCursor=calDayStart(locNow());calGregCursor=null;calRender()}
+ var st=$('citySearchStatus');if(st)st.textContent='تم اختيار '+name+' — المنطقة الزمنية '+tz+'، وحُفظت للعمل دون إنترنت.';
+ if(typeof appToast==='function')appToast('تم اختيار '+name);
+}
+function pickWorldCity(i){var r=worldResults[i];if(!r)return;var name=r.name+(r.country?'، '+r.country:'');setWorldLoc(name,r.latitude,r.longitude,r.timezone)}
+function searchWorldCity(){
+ var q=($('citySearch').value||'').trim(),st=$('citySearchStatus'),box=$('cityResults');
+ if(q.length<2){st.textContent='اكتب اسم الدولة أو المدينة بحرفين على الأقل.';return}
+ if(!navigator.onLine){st.textContent='لا يوجد إنترنت الآن. البحث عن مدينة جديدة يحتاج إنترنت، ومدينتك الحالية والمدن المحفوظة تعمل دون إنترنت.';return}
+ st.textContent='جارٍ البحث في مدن العالم…';box.innerHTML='';
+ var lang=/[\u0600-\u06FF]/.test(q)?'ar':'en';
+ var url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=10&language='+lang+'&format=json';
+ fetch(url).then(function(r){if(!r.ok)throw new Error('search');return r.json()}).then(function(data){
+  worldResults=(data&&data.results)?data.results.filter(function(r){return r&&isFinite(r.latitude)&&isFinite(r.longitude)&&r.timezone&&validTz(r.timezone)}):[];
+  if(!worldResults.length){st.textContent='لم أجد مدينة بهذا الاسم. جرّب اسماً آخر بالعربية أو الإنجليزية.';return}
+  st.textContent='اختر المدينة الصحيحة من النتائج:';
+  box.innerHTML=worldResults.map(function(r,i){
+   var place=[r.admin1,r.country].filter(Boolean).join('، ');
+   return '<button class="city-result" onclick="pickWorldCity('+i+')"><b>'+escHtml(r.name)+(place?' — '+escHtml(place):'')+'</b><span dir="ltr">'+(+r.latitude).toFixed(4)+', '+(+r.longitude).toFixed(4)+' · '+escHtml(r.timezone)+'</span></button>';
+  }).join('');
+ }).catch(function(){st.textContent='تعذر البحث الآن. تأكد من الإنترنت وحاول مرة أخرى، ومدينتك الحالية والمدن المحفوظة تعمل دون إنترنت.'});
+}
+function pickManualCity(){
+ var name=($('manualCityName').value||'').trim()||'موقع يدوي';
+ var lat=parseFloat($('manualLat').value),lng=parseFloat($('manualLng').value);
+ var tz=($('manualTz').value||'').trim()||Intl.DateTimeFormat().resolvedOptions().timeZone;
+ var st=$('citySearchStatus');
+ if(!isFinite(lat)||lat<-90||lat>90||!isFinite(lng)||lng<-180||lng>180){st.textContent='أدخل خط عرض بين -90 و90 وخط طول بين -180 و180.';return}
+ if(!validTz(tz)){st.textContent='المنطقة الزمنية غير صحيحة. مثال صحيح: Asia/Riyadh أو Europe/London.';return}
+ setWorldLoc(name,lat,lng,tz);
+}
+function updateDateHeader(){
+ var d=locNow();
+ function parts(locale,opts){var o={};try{new Intl.DateTimeFormat(locale,opts).formatToParts(d).forEach(function(x){o[x.type]=x.value})}catch(e){}return o}
+ $('dayName').textContent=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'});
+ var hp=parts('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+ var gp=parts('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+ $('hijriMonth').textContent=hp.month||'—';$('hijriDay').textContent=hp.day||'—';$('hijriYear').textContent=hp.year||'—';
+ $('gregMonth').textContent=gp.month||'—';$('gregDay').textContent=gp.day||'—';$('gregYear').textContent=gp.year||'—';
+ $('headSub').textContent=$('dayName').textContent+' · '+((hp.day||'')+' '+(hp.month||'')+' '+(hp.year||'')).trim();
+}
+
 var timings=null,announced={};
 /* --- local astronomical prayer calculation (offline, no API) ---
    Umm al-Qura method for Saudi Arabia (Fajr 18.5°, Isha = Maghrib
@@ -911,11 +988,12 @@ function calcTimings(date){
 }
 function fetchTimes(){
  /* name kept: now computes locally, works in airplane mode */
- timings=calcTimings(new Date());
+ timings=calcTimings(locNow());
  renderPrayers();
  if(typeof updateQibla==='function')updateQibla();
  syncNative();
  $('cityLabel').textContent=loc.name;
+ updateDateHeader();
 }
 function hm(s){var p=s.split(':');return (+p[0])*60+(+p[1])}
 function fmt12(s){var p=String(s).split(':'),h=+p[0],m=('0'+(+p[1]||0)).slice(-2),ap=h<12?'ص':'م',h12=h%12;if(h12===0)h12=12;return h12+':'+m+' '+ap}
@@ -923,7 +1001,7 @@ var PICONS={Fajr:'<svg class="lic" viewBox="0 0 24 24" fill="none" stroke="curre
 var PRAYERS=[['Fajr','الفجر'],['Sunrise','الشروق'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 function renderPrayers(){
  if(!timings)return;
- var d=new Date(),cur=d.getHours()*60+d.getMinutes(),nextIdx=-1;
+ var d=locNow(),cur=d.getHours()*60+d.getMinutes(),nextIdx=-1;
  PRAYERS.forEach(function(p,i){if(nextIdx<0&&hm(timings[p[0]])>cur)nextIdx=i});
  if(nextIdx<0)nextIdx=0;
  $('prayers').innerHTML=PRAYERS.map(function(p,i){
@@ -936,7 +1014,7 @@ function renderPrayers(){
 }
 setInterval(function(){
  if(!timings)return;renderPrayers();
- var d=new Date(),cur=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),best=null,bestName='';
+ var d=locNow(),cur=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),best=null,bestName='';
  PRAYERS.forEach(function(p){var t=hm(timings[p[0]])*60;if(t>cur&&(!best||t<best)){best=t;bestName=p[1]}});
  if(!best){best=hm(timings.Fajr)*60+86400;bestName='الفجر'}
  var diff=best-cur,h=Math.floor(diff/3600),m=Math.floor(diff%3600/60),s=diff%60;
@@ -957,12 +1035,11 @@ setInterval(function(){
    if(hm(timings[p[0]])*60===cur&&!announced[p[0]]){announced[p[0]]=1;if(!nativeNotifGranted)speak('لقد دخل الآن وقت صلاة '+p[1]+' حسب التوقيت المحلي لمدينتك')}});
  }
 },1000);
-function pickCity(i){if(i<0){autoLocate();return}var c=CITIES[i];loc={lat:c[1],lng:c[2],name:c[0],tz:c[3]};store.set('loc',loc);fetchTimes()}
+function pickCity(i){if(i<0){autoLocate();return}var c=CITIES[i];setWorldLoc(c[0],c[1],c[2],c[3])}
 function autoLocate(){
  if(!navigator.geolocation){fetchTimes();return}
  navigator.geolocation.getCurrentPosition(function(pos){
-   loc={lat:pos.coords.latitude,lng:pos.coords.longitude,name:'موقعك الحالي',tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
-   store.set('loc',loc);fetchTimes();
+   setWorldLoc('موقعك الحالي',pos.coords.latitude,pos.coords.longitude,Intl.DateTimeFormat().resolvedOptions().timeZone,false);
  },function(){fetchTimes()},{timeout:8000});
 }
 /* ramadan live countdown (Umm al-Qura calendar) */
@@ -998,7 +1075,7 @@ function calGridHTML(firstWeekday,days,todayDay){
  return h;
 }
 function calRender(){
- var today=calDayStart(new Date()),hp=hijriParts(today);
+ var today=calDayStart(locNow()),hp=hijriParts(today);
  $('calWeekday').textContent=today.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'});
  try{$('calFullHijri').textContent=today.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'})+' هجري'}catch(e){$('calFullHijri').textContent='—'}
  $('calFullGreg').textContent=today.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'})+' ميلادي';
@@ -1014,7 +1091,7 @@ function calRender(){
  var gToday=(gy===today.getFullYear()&&gm===today.getMonth())?today.getDate():-1;
  $('calGregGrid').innerHTML=calGridHTML(gFirst.getDay(),gDays,gToday);
 }
-function openCalendar(){calHijriCursor=calDayStart(new Date());calGregCursor=null;calRender();$('calendarView').classList.add('on');$('calendarView').scrollTop=0}
+function openCalendar(){calHijriCursor=calDayStart(locNow());calGregCursor=null;calRender();$('calendarView').classList.add('on');$('calendarView').scrollTop=0}
 function closeCalendar(){$('calendarView').classList.remove('on')}
 function calNavHijri(dir){
  var start=calHijriMonthStart(calHijriCursor||new Date());
@@ -1023,11 +1100,11 @@ function calNavHijri(dir){
  calRender();
 }
 function calNavGreg(dir){if(!calGregCursor)calGregCursor=new Date();calGregCursor=new Date(calGregCursor.getFullYear(),calGregCursor.getMonth()+dir,1);calRender()}
-function calGoToday(){calHijriCursor=calDayStart(new Date());calGregCursor=null;calRender()}
+function calGoToday(){calHijriCursor=calDayStart(locNow());calGregCursor=null;calRender()}
 
 var ramadanTarget=null,ramadanCheckedDay='';
 function computeRamadanTarget(){
- var today=new Date();today.setHours(0,0,0,0);
+ var today=locNow();today.setHours(0,0,0,0);
  ramadanCheckedDay=today.toDateString();
  var hp=hijriParts(today);
  if(hp&&hp.month===9){ramadanTarget=null;return} /* inside Ramadan */
@@ -1044,7 +1121,7 @@ function computeRamadanTarget(){
 }
 function pad2(n){return ('0'+n).slice(-2)}
 function updateRamadan(){
- var nowD=new Date();
+ var nowD=locNow();
  if(nowD.toDateString()!==ramadanCheckedDay)computeRamadanTarget();
  var hp=hijriParts(nowD);
  if(hp&&hp.month===9){
@@ -1748,13 +1825,13 @@ window.onPackProgress=function(rec,done,total,finished,cancelled){
  }
 };
 refreshPackUI();
-autoLocate();
+if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 </script>
 
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v16').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v19').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
