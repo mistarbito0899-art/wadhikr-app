@@ -45,6 +45,13 @@ body.dark .idx-name{color:#a7f3d0}
 .idx-arrow{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--acc);background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.95),rgba(223,240,210,.5) 55%,rgba(46,158,104,.35));border:1px solid rgba(255,255,255,.85);box-shadow:0 5px 11px rgba(11,93,59,.22),inset 0 2px 3px #fff}
 .idx-arrow .lic{width:18px;height:18px}
 .idx-empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:16px}
+
+/* reciter offline download */
+.pack-progress{height:14px;border-radius:999px;background:rgba(11,93,59,.14);overflow:hidden;margin:10px 0 6px;box-shadow:inset 0 2px 5px rgba(11,93,59,.25)}
+.pack-progress>div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0b7a43,#2e9e68,#c9a227);transition:width .3s}
+.pack-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pack-row button{flex:1;min-width:120px}
+.pack-warn{background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:10px 12px}
 </style>
 
 
@@ -723,12 +730,29 @@ body.design-safa nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;bor
     <p class="cnt">تصلك هذه التنبيهات داخل التطبيق أثناء فتحه أو بقائه في الخلفية القريبة.</p>
   </div>
   <div class="card">
-    <h3>قارئ المصحف</h3>
-    <p class="cnt">القارئ: <b>ياسر الدوسري</b> — مرتلاً آيةً آية عند الضغط على رقم الآية. التلاوة تحتاج إنترنت.</p>
+    <h3>تنزيل القارئ دون إنترنت</h3>
+    <p class="cnt">القارئ: <b>ياسر الدوسري</b> — مرتلاً آيةً آية عند الضغط على رقم الآية. نزّل التلاوة مرة واحدة ثم تعمل دون إنترنت، والتشغيل يفضّل النسخة المنزّلة دائماً.</p>
+    <p class="cnt" id="packSize">حجم المصحف كاملاً نحو 1.1 غيغابايت (6236 آية).</p>
+    <p class="cnt" id="packStorage">جارٍ فحص مساحة الجهاز المتاحة…</p>
+    <p class="cnt pack-warn">تنبيه: التنزيل الكبير يفضّل أن يكون على الواي فاي والجوال موصول بالشحن، ويمكنك إيقافه واستئنافه في أي وقت دون فقد ما نُزِّل.</p>
+    <p>نطاق التنزيل</p>
+    <select id="packScope" onchange="packScopeChanged()">
+      <option value="full">المصحف كاملاً — نحو 1.1 غيغابايت</option>
+      <option value="juz">جزء واحد — نحو 37 ميغابايت</option>
+      <option value="surah">سورة واحدة</option>
+    </select>
+    <div id="packJuzRow" style="display:none"><p>اختر الجزء</p><select id="packJuz"></select></div>
+    <div id="packSurahRow" style="display:none"><p>اختر السورة</p><select id="packSurah"></select></div>
+    <div class="pack-progress" role="progressbar" aria-label="تقدم تنزيل القارئ"><div id="packBar"></div></div>
+    <p class="cnt" id="packStatus">جارٍ فحص ما نُزِّل على جهازك…</p>
+    <div class="pack-row">
+      <button class="act" id="packBtn" onclick="togglePack()">تنزيل القارئ دون إنترنت</button>
+      <button class="ghost" id="packDeleteBtn" onclick="deletePack()">حذف التنزيل</button>
+    </div>
     <p class="cnt" id="reciterNote"></p>
     <button class="act" id="quranDownloadBtn" onclick="downloadQuranText()" style="width:100%">تحميل نص المصحف كاملاً دون إنترنت</button>
     <p class="cnt" id="quranDownloadStatus">نص المصحف (604 صفحات) محفوظ داخل التطبيق ويعمل دون إنترنت بعد أول فتح.</p>
-    <p class="cnt">المواقيت والمصحف والأذكار والقصص والقبلة تعمل دون إنترنت بعد أول تحميل. الإذاعات والتلاوة تحتاج إنترنت.</p>
+    <p class="cnt">المواقيت والمصحف والأذكار والقصص والقبلة تعمل دون إنترنت بعد أول تحميل. الإذاعات بث مباشر وتحتاج إنترنت، والتلاوة تعمل دون إنترنت بعد تنزيلها.</p>
   </div>
   <p class="small">وذكر 1.0</p>
 </section>
@@ -867,7 +891,7 @@ var savedFont=store.get('font',null);if(savedFont){setFont(savedFont);$('fontSel
 var savedFs=store.get('fs',100);setFs(savedFs);$('fsRange').value=savedFs;
 var RECITERS={dussary:{name:'ياسر الدوسري',folder:'Yasser_Ad-Dussary_128kbps'}};store.set('reciter','dussary');
 function curReciter(){return 'dussary'}
-function reciterNote(){var e=$('reciterNote');if(e)e.textContent='التلاوة آيةً آية بصوت ياسر الدوسري وتحتاج إنترنت'}
+function reciterNote(){var e=$('reciterNote');if(e)e.textContent='التلاوة آيةً آية بصوت ياسر الدوسري — منزّلة تعمل دون إنترنت، وغير المنزّلة تحتاج إنترنت'}
 function setReciter(r){store.set('reciter','dussary');reciterNote();if(audioEl)stopAudio()}
 reciterNote();
 /* dates */
@@ -1859,44 +1883,171 @@ function toggleRadio(k){
 }
 function setRadioVol(v){if(radioEl)radioEl.volume=v/100}
 
-/* offline recitation packs: download once, listen without internet */
-var PACK_SIZE={muaiqly:'نحو 900 ميغابايت',minshawy:'نحو 1.4 غيغابايت',dussary:'نحو 1.1 غيغابايت',islam:'نحو 800 ميغابايت'};
+/* offline recitation pack: Yasser Al-Dussary, ayah by ayah.
+   Web/iPhone: Cache API in a dedicated cache that app updates never delete.
+   Android shell: native bridge when present. */
+var PACK_CACHE='wadhikr-reciter-dussary-v1';
+var PACK_SIZE={dussary:'نحو 1.1 غيغابايت'};
+var packRunning=false,packStop=false,packDoneCount=0,packTotalCount=6236;
 function packBridge(){return (window.WathakrNative&&WathakrNative.downloadRecitationPack)?WathakrNative:null}
-function refreshPackUI(){
- var el=$('packStatus'),btn=$('packBtn');if(!el)return;
- var rec=curReciter(),b=packBridge();
- $('packSize').textContent='حجم حزمة '+RECITERS[rec].name+' كاملة: '+PACK_SIZE[rec]+' — تُنزَّل مرة واحدة ثم تعمل التلاوة دون إنترنت، وما تسمعه يُحفظ تلقائياً أيضاً';
- if(!b){el.textContent='تنزيل الحزم يعمل في نسخة أندرويد من التطبيق';btn.style.display='none';return}
- btn.style.display='block';
- try{
-  var st=b.recitationPackStatus(rec).split(','),done=+st[0],total=+st[1],running=st[2]==='1';
-  if(running){el.textContent='جارٍ التنزيل… '+done+' من '+total+' آية';btn.textContent='إيقاف التنزيل'}
-  else if(done>=total){el.textContent='الحزمة مكتملة على جوالك — التلاوة تعمل دون إنترنت';btn.textContent='إعادة التحقق من الحزمة'}
-  else if(done>0){el.textContent='منزَّل '+done+' من '+total+' آية — أكمل التنزيل متى شئت';btn.textContent='إكمال تنزيل الحزمة'}
-  else{el.textContent='لم تُنزَّل الحزمة بعد';btn.textContent='تنزيل حزمة القارئ للاستماع دون إنترنت'}
- }catch(e){}
+function ayahFile(surah,ayah){return ('000'+surah).slice(-3)+('000'+ayah).slice(-3)+'.mp3'}
+function ayahUrl(surah,ayah){return 'https://everyayah.com/data/'+RECITERS.dussary.folder+'/'+ayahFile(surah,ayah)}
+function packScopeChanged(){
+ var v=$('packScope').value;
+ $('packJuzRow').style.display=v==='juz'?'block':'none';
+ $('packSurahRow').style.display=v==='surah'?'block':'none';
+ refreshPackUI();
 }
-function togglePack(){
- var b=packBridge();if(!b)return;
- var rec=curReciter();
+function packList(){
+ var v=$('packScope')?$('packScope').value:'full',list=[],counts=surahCounts();
+ if(v==='surah'){
+  var sn=+$('packSurah').value;
+  for(var a=1;a<=counts[sn-1];a++)list.push([sn,a]);
+ }else if(v==='juz'){
+  var jn=+$('packJuz').value,seen={};
+  if(typeof QURAN_PAGES!=='undefined')QURAN_PAGES.forEach(function(pg){pg.forEach(function(x){
+   if(x[2]===jn&&!seen[x[0]+':'+x[1]]){seen[x[0]+':'+x[1]]=1;list.push([x[0],x[1]])}
+  })});
+ }else{
+  for(var sn2=1;sn2<=114;sn2++)for(var a2=1;a2<=counts[sn2-1];a2++)list.push([sn2,a2]);
+ }
+ return list;
+}
+function packScopeName(){
+ var v=$('packScope').value;
+ if(v==='juz')return 'الجزء '+$('packJuz').value;
+ if(v==='surah')return 'سورة '+SURAHS[+$('packSurah').value-1];
+ return 'المصحف كاملاً';
+}
+function packSetBar(done,total){
+ var bar=$('packBar');if(bar)bar.style.width=(total?Math.round(done*100/total):0)+'%';
+}
+function packStorageInfo(){
+ var el=$('packStorage');if(!el)return;
+ if(navigator.storage&&navigator.storage.estimate){
+  navigator.storage.estimate().then(function(e){
+   var used=(e.usage||0)/1048576,quota=(e.quota||0)/1048576;
+   el.textContent='مساحة التطبيق على جهازك: مستخدم نحو '+Math.round(used)+' ميغابايت من نحو '+(quota>=1024?(quota/1024).toFixed(1)+' غيغابايت':Math.round(quota)+' ميغابايت')+' متاحة له.';
+  }).catch(function(){el.textContent='تعذّر قراءة مساحة الجهاز المتاحة.'});
+ }else el.textContent='مساحة الجهاز المتاحة غير معروضة في هذا المتصفح.';
+}
+async function packCachedSet(){
+ var set={};
  try{
-  var st=b.recitationPackStatus(rec).split(',');
-  if(st[2]==='1'){b.cancelRecitationPack();$('packStatus').textContent='أُوقف التنزيل — ما نُزِّل محفوظ ويمكن إكماله لاحقاً'}
-  else{b.downloadRecitationPack(rec);$('packStatus').textContent='بدأ التنزيل… أبقِ التطبيق مفتوحاً حتى يكتمل'}
+  var c=await caches.open(PACK_CACHE),keys=await c.keys();
+  keys.forEach(function(r){set[r.url]=1});
  }catch(e){}
- setTimeout(refreshPackUI,600);
+ return set;
+}
+async function refreshPackUI(){
+ var el=$('packStatus'),btn=$('packBtn');if(!el||!btn)return;
+ packStorageInfo();
+ var b=packBridge();
+ if(b){
+  try{
+   var st=b.recitationPackStatus('dussary').split(','),done=+st[0],total=+st[1],running=st[2]==='1';
+   packSetBar(done,total);
+   if(running){el.textContent='جارٍ التنزيل… '+done+' من '+total+' آية ('+Math.round(done*100/total)+'٪)';btn.textContent='إيقاف التنزيل'}
+   else if(done>=total){el.textContent='المصحف كاملاً منزَّل — التلاوة تعمل دون إنترنت';btn.textContent='إعادة التحقق من التنزيل'}
+   else if(done>0){el.textContent='منزَّل '+done+' من '+total+' آية — أكمل متى شئت';btn.textContent='استئناف التنزيل'}
+   else{el.textContent='لم يُنزَّل القارئ بعد';btn.textContent='تنزيل القارئ دون إنترنت'}
+  }catch(e){}
+  return;
+ }
+ if(!window.caches){el.textContent='التنزيل دون إنترنت غير مدعوم في هذا المتصفح';btn.disabled=true;return}
+ if(packRunning)return;
+ var list=packList(),set=await packCachedSet(),done=0;
+ list.forEach(function(x){if(set[ayahUrl(x[0],x[1])])done++});
+ packDoneCount=done;packTotalCount=list.length;
+ packSetBar(done,list.length);
+ if(done>=list.length){el.textContent=packScopeName()+' منزَّل كاملاً ('+done+' آية) — التلاوة تعمل دون إنترنت';btn.textContent='إعادة التحقق من التنزيل'}
+ else if(done>0){el.textContent='منزَّل '+done+' من '+list.length+' آية من '+packScopeName()+' ('+Math.round(done*100/list.length)+'٪) — أكمل متى شئت';btn.textContent='استئناف تنزيل '+packScopeName()}
+ else{el.textContent='لم يُنزَّل '+packScopeName()+' بعد ('+list.length+' آية)';btn.textContent='تنزيل '+packScopeName()+' دون إنترنت'}
+}
+async function togglePack(){
+ var b=packBridge();
+ if(b){
+  try{
+   var st=b.recitationPackStatus('dussary').split(',');
+   if(st[2]==='1'){b.cancelRecitationPack();$('packStatus').textContent='أُوقف التنزيل — ما نُزِّل محفوظ ويمكن استئنافه لاحقاً'}
+   else if(confirm('تنزيل تلاوة ياسر الدوسري كاملة نحو 1.1 غيغابايت. يفضّل الواي فاي والشحن، ويمكن إيقاف التنزيل واستئنافه. هل تبدأ؟')){b.downloadRecitationPack('dussary');$('packStatus').textContent='بدأ التنزيل… أبقِ التطبيق مفتوحاً حتى يكتمل'}
+  }catch(e){}
+  setTimeout(refreshPackUI,600);return;
+ }
+ if(packRunning){packStop=true;$('packStatus').textContent='جارٍ إيقاف التنزيل… ما نُزِّل محفوظ';return}
+ if(!window.caches){appToast('التنزيل دون إنترنت غير مدعوم في هذا المتصفح');return}
+ if(!navigator.onLine){appToast('لا يوجد إنترنت — اتصل بالواي فاي ثم نزّل القارئ');return}
+ var list=packList(),scope=packScopeName();
+ var approx=list.length>1000?'نحو 1.1 غيغابايت':(list.length>150?'نحو 37 ميغابايت':'حسب طول السورة');
+ if(!confirm('تنزيل '+scope+' بصوت ياسر الدوسري ('+list.length+' آية، '+approx+'). يفضّل الواي فاي والجوال موصول بالشحن، ويمكنك إيقاف التنزيل واستئنافه دون فقد ما نُزِّل. هل تبدأ؟'))return;
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+ packRunning=true;packStop=false;
+ var btn=$('packBtn'),el=$('packStatus');btn.textContent='إيقاف التنزيل';
+ try{
+  var cache=await caches.open(PACK_CACHE),set=await packCachedSet();
+  var todo=list.filter(function(x){return !set[ayahUrl(x[0],x[1])]});
+  var done=list.length-todo.length,failed=0,idx=0;
+  packSetBar(done,list.length);
+  el.textContent='جارٍ تنزيل '+scope+'… '+done+' من '+list.length+' آية ('+Math.round(done*100/list.length)+'٪)';
+  async function worker(){
+   while(idx<todo.length&&!packStop){
+    var x=todo[idx++],url=ayahUrl(x[0],x[1]),ok=false;
+    for(var attempt=0;attempt<2&&!ok&&!packStop;attempt++){
+     try{
+      var res=await fetch(url,{cache:'no-store'});
+      if(res.ok){await cache.put(url,res.clone());ok=true}
+     }catch(e){}
+     if(!ok&&attempt===0)await new Promise(function(r){setTimeout(r,800)});
+    }
+    if(ok)done++;else failed++;
+    if(done%5===0||done>=list.length){
+     packSetBar(done,list.length);
+     el.textContent='جارٍ تنزيل '+scope+'… '+done+' من '+list.length+' آية ('+Math.round(done*100/list.length)+'٪)'+(failed?' — تعذّرت '+failed+' آية وستُعاد عند الاستئناف':'');
+    }
+    if(done%100===0)packStorageInfo();
+   }
+  }
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  packRunning=false;
+  if(packStop)el.textContent='أُوقف التنزيل عند '+done+' من '+list.length+' آية من '+scope+' — ما نُزِّل محفوظ، واضغط استئناف للإكمال';
+  else if(failed||done<list.length)el.textContent='توقف التنزيل عند '+done+' من '+list.length+' آية من '+scope+' — تحقق من الإنترنت والمساحة ثم اضغط استئناف';
+  else el.textContent='اكتمل تنزيل '+scope+' ('+done+' آية) — التلاوة تعمل الآن دون إنترنت';
+  packSetBar(done,list.length);
+ }catch(e){
+  packRunning=false;
+  el.textContent='تعذّر التنزيل — تحقق من الإنترنت والمساحة المتاحة ثم حاول مجدداً، وما نُزِّل محفوظ';
+ }
+ btn.textContent='استئناف التنزيل';
+ packStorageInfo();
+ setTimeout(refreshPackUI,400);
+}
+async function deletePack(){
+ if(packRunning){appToast('أوقف التنزيل أولاً ثم احذفه');return}
+ if(!confirm('حذف تلاوة ياسر الدوسري المنزّلة من جهازك؟ ستحتاج التلاوة إلى إنترنت بعد الحذف حتى تنزّلها من جديد.'))return;
+ try{
+  if(window.caches)await caches.delete(PACK_CACHE);
+  $('packStatus').textContent='حُذف تنزيل القارئ من جهازك';
+  packSetBar(0,1);
+ }catch(e){$('packStatus').textContent='تعذّر حذف التنزيل — حاول مجدداً'}
+ packStorageInfo();
+ setTimeout(refreshPackUI,400);
 }
 window.onPackProgress=function(rec,done,total,finished,cancelled){
- if(rec!==curReciter())return;
  var el=$('packStatus');if(!el)return;
+ packSetBar(done,total);
  if(finished){
-  el.textContent=cancelled?('أُوقف التنزيل عند '+done+' من '+total+' آية — أكمله متى شئت')
-   :(done>=total?'اكتملت الحزمة — التلاوة تعمل الآن دون إنترنت':('توقف عند '+done+' من '+total+' — تحقق من الإنترنت ثم أكمل التنزيل'));
+  el.textContent=cancelled?('أُوقف التنزيل عند '+done+' من '+total+' آية — استأنفه متى شئت')
+   :(done>=total?'اكتمل تنزيل المصحف كاملاً — التلاوة تعمل الآن دون إنترنت':('توقف عند '+done+' من '+total+' — تحقق من الإنترنت ثم استأنف التنزيل'));
   refreshPackUI();
  }else{
   el.textContent='جارٍ التنزيل… '+done+' من '+total+' آية ('+Math.round(done*100/total)+'٪)';
  }
 };
+(function initPackUI(){
+ var jz=$('packJuz'),sr=$('packSurah');
+ if(jz)for(var j=1;j<=30;j++){var o=document.createElement('option');o.value=j;o.textContent='الجزء '+j;jz.appendChild(o)}
+ if(sr)SURAHS.forEach(function(name,i){var o=document.createElement('option');o.value=i+1;o.textContent=(i+1)+'. سورة '+name;sr.appendChild(o)});
+})();
 refreshPackUI();
 if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 </script>
@@ -1904,7 +2055,7 @@ if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v20').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v22').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
