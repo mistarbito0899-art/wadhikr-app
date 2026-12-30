@@ -769,7 +769,7 @@ nav .ic .lic{width:18px;height:18px}
   </div>
   <div class="card">
     <h3>التنبيه الصوتي</h3>
-    <p class="cnt">بدون أذان: صوت رجل يقول «لقد دخل الآن وقت صلاة كذا حسب التوقيت المحلي لمدينتك»</p>
+    <p class="cnt">تنبيه الصلاة: «الله أكبر» أربع مرات فقط، بصوت مؤذن الحرم المكي الشيخ أحمد يونس خوجة</p>
     <div class="row">
       <button class="act" onclick="testVoice()">تشغيل تجربة</button>
       <button class="ghost" id="voiceToggle" onclick="toggleVoice()">إيقاف</button>
@@ -1158,7 +1158,7 @@ setInterval(function(){
  /* voice announcement at prayer time */
  if(store.get('voice',true)){
   PRAYERS.forEach(function(p){if(p[0]==='Sunrise')return;
-   if(hm(timings[p[0]])*60===cur&&!announced[p[0]]){announced[p[0]]=1;if(!nativeNotifGranted)speak('لقد دخل الآن وقت صلاة '+p[1]+' حسب التوقيت المحلي لمدينتك')}});
+   if(hm(timings[p[0]])*60===cur&&!announced[p[0]]){announced[p[0]]=1;if(!nativeNotifGranted)speakPrayer(p[1])}});
  }
 },1000);
 function pickCity(i){if(i<0){autoLocate();return}var c=CITIES[i];setWorldLoc(c[0],c[1],c[2],c[3])}
@@ -1507,9 +1507,8 @@ updateQibla();
 /* voice */
 function speak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.92;u.pitch=.85;var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf('ar')===0});var mv=vs.filter(function(v){var n=(v.name||'').toLowerCase();return n.indexOf('male')>=0&&n.indexOf('female')<0})[0];if(mv)u.voice=mv;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 var prayerVoiceEl=null;
-function speakPrayer(name){var map={'الفجر':'fajr','الظهر':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'},key=map[name];if(!key){speak('لقد دخل الآن وقت صلاة '+name+' حسب التوقيت المحلي لمدينتك');return}
- function play(){try{if(prayerVoiceEl)prayerVoiceEl.pause();prayerVoiceEl=new Audio(window.PRAYER_VOICE[key]);prayerVoiceEl.play().catch(function(){speak('لقد دخل الآن وقت صلاة '+name+' حسب التوقيت المحلي لمدينتك')})}catch(e){speak('لقد دخل الآن وقت صلاة '+name+' حسب التوقيت المحلي لمدينتك')}}
- if(window.PRAYER_VOICE&&window.PRAYER_VOICE[key])play();else{var sc=document.createElement('script');sc.src='prayer-voice-data.js';sc.onload=play;sc.onerror=function(){speak('لقد دخل الآن وقت صلاة '+name+' حسب التوقيت المحلي لمدينتك')};document.head.appendChild(sc)}}
+/* prayer alert v28: real Haram muezzin (Sheikh Ahmed Yunus Khoja), Allahu Akbar x4 only */
+function speakPrayer(name){var tries=0;function play(){try{if(prayerVoiceEl)prayerVoiceEl.pause();prayerVoiceEl=new Audio(window.PRAYER_TAKBIR);var pr=prayerVoiceEl.play();if(pr&&pr.catch)pr.catch(function(){if(++tries<2)setTimeout(play,600)})}catch(e){if(++tries<2)setTimeout(play,600)}}if(window.PRAYER_TAKBIR)play();else{var sc=document.createElement('script');sc.src='prayer-voice-data.js';sc.onload=play;sc.onerror=function(){if(++tries<2)setTimeout(function(){speakPrayer(name)},600)};document.head.appendChild(sc)}}
 function testVoice(){speakPrayer('الظهر')}
 function toggleVoice(){var v=!store.get('voice',true);store.set('voice',v);$('voiceToggle').textContent=v?'إيقاف':'تشغيل';syncNative()}
 $('voiceToggle').textContent=store.get('voice',true)?'إيقاف':'تشغيل';
@@ -2142,7 +2141,7 @@ if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v27').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data-v25.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v28').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data-v25.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
