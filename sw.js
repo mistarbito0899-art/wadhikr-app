@@ -1,4 +1,4 @@
-const CACHE='wadhikr-v26';
+const CACHE='wadhikr-v27';
 const RECITER_CACHE='wadhikr-reciter-dussary-v1';
 const STORIES_CACHE='wadhikr-stories-v1';
 const KEEP=[CACHE,RECITER_CACHE,STORIES_CACHE];

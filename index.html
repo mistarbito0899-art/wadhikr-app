@@ -544,6 +544,34 @@ body.design-safa #cityLabel{color:var(--mut)!important}
 body.design-safa .glass,body.design-safa .adh-ic,body.design-safa .radio-ic{border-radius:8px;box-shadow:none;background:var(--acc2)}
 body.design-safa nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-top:1px solid rgba(100,116,139,.3)}
 @media(prefers-reduced-motion:reduce){.splashRing:before{animation:none}}
+/* smaller icons v27: visual size down, touch targets kept comfortable */
+.brand-logo{width:34px;height:34px}
+.headbtns{gap:2px}
+.headbtns .iconbtn{width:44px;height:44px;flex:none;background-size:34px 34px;background-position:center;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(10,92,63,.25))}
+.headbtns .iconbtn::after{display:none}
+.headbtns .iconbtn.green{background-image:radial-gradient(circle at 35% 30%,#128a52,#0a5c3f 55%,#064e3b 68%,transparent 69%)}
+.headbtns .iconbtn .lic{width:19px;height:19px}
+.drawer-logo{width:56px;height:56px}
+.nextPrayerIcon{width:64px;height:64px}
+.ramadan h3 .lic{width:26px;height:26px}
+.lantern{width:26px;height:49px}
+.lantern svg{width:26px;height:49px}
+nav .ic{width:28px;height:28px}
+nav .ic .lic{width:18px;height:18px}
+#quizFab{border:none;background-image:radial-gradient(circle at 35% 30%,#128a52,#0a5c3f 55%,#064e3b 68%,transparent 69%);background-size:40px 40px;background-position:center;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 6px 12px rgba(6,78,59,.35))}
+#quizFab .lic{width:21px;height:21px}
+.mini .ic{width:34px;height:34px}
+.mini .ic .lic{width:19px;height:19px}
+.prayer .pic{width:28px;height:28px}
+.prayer .pic .lic{width:17px;height:17px}
+.adh-ic,.radio-ic,.tas-ic{width:42px;height:42px}
+.prop-ic{width:42px;height:42px}
+.dhikr-ic{width:28px;height:28px}
+.idx-mushaf{width:42px;height:42px}
+.idx-mushaf svg{width:26px;height:26px}
+#indexBox .idx-back{border:none;background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(223,240,210,.75) 60%,rgba(190,228,181,.55) 68%,transparent 69%);background-size:40px 40px;background-position:center;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(11,93,59,.25))}
+#indexBox .idx-back .lic{width:20px;height:20px}
+.cal-icon svg{width:23px;height:23px}
 </style>
 </head>
 <body>
@@ -2114,7 +2142,7 @@ if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v25').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data-v25.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v27').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data-v25.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
