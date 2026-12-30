@@ -618,6 +618,43 @@ button.act .lic,button.ghost .lic,.cnt .lic{width:15px;height:15px}
 /* real mosque photo v32: above next-prayer countdown */
 .nextPrayerIcon{width:76px;height:76px;border-radius:38px 38px 18px 18px;overflow:hidden;border:2px solid rgba(201,162,39,.75);box-shadow:0 12px 24px rgba(6,78,59,.35),inset 0 0 0 1px rgba(255,255,255,.35)}
 .nextPrayerIcon img{width:100%;height:100%;display:block;object-fit:cover}
+
+/* glossy 3D icons v34: unified emerald orb, gold rim, white glyph; sizes unchanged */
+nav .ic,.mini .ic,.prayer .pic,.adh-ic,.radio-ic,.tas-ic,.prop-ic,.dhikr-ic,.idx-mushaf,.idx-num,.idx-arrow,.cal-icon,.ditem .dic{
+ position:relative;overflow:hidden;color:#fff;border:1px solid rgba(201,162,39,.65);
+ background:radial-gradient(circle at 32% 20%,#ecfdf5 0%,#86efac 26%,#22c55e 52%,#0a7a4b 76%,#064e3b 100%);
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -6px 10px rgba(3,47,32,.55),inset 3px 0 6px rgba(255,255,255,.25),0 7px 14px rgba(6,78,59,.35)}
+nav .ic::after,.mini .ic::after,.prayer .pic::after,.adh-ic::after,.radio-ic::after,.tas-ic::after,.prop-ic::after,.dhikr-ic::after,.idx-mushaf::after,.idx-num::after,.idx-arrow::after,.cal-icon::after,.ditem .dic::after{
+ content:'';position:absolute;top:4%;left:13%;width:52%;height:34%;border-radius:50%;pointer-events:none;z-index:2;
+ background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.12));transform:rotate(-18deg)}
+nav .ic svg,.mini .ic svg,.prayer .pic svg,.adh-ic svg,.radio-ic svg,.tas-ic svg,.prop-ic svg,.dhikr-ic svg,.idx-mushaf svg,.idx-arrow svg,.cal-icon svg,.ditem .dic svg{
+ position:relative;z-index:1;color:#fff;stroke-width:2.4;filter:drop-shadow(0 2px 2px rgba(3,47,32,.65))}
+.idx-num{text-shadow:0 2px 3px rgba(3,47,32,.7)}
+.adh-ic.gold{color:#7a5b00;border-color:rgba(255,255,255,.85);
+ background:radial-gradient(circle at 32% 20%,#fffbeb 0%,#fde68a 32%,#f59e0b 68%,#b45309 100%);
+ box-shadow:inset 0 2px 3px #fff,inset 0 -6px 10px rgba(120,72,0,.5),0 7px 14px rgba(160,120,10,.4)}
+.adh-ic.gold svg{color:#7a5b00;filter:drop-shadow(0 1px 1px rgba(255,255,255,.8))}
+nav button.on .ic{border-color:rgba(255,255,255,.9);
+ background:radial-gradient(circle at 32% 20%,#fffbeb 0%,#fde68a 30%,#f59e0b 66%,#b45309 100%);
+ box-shadow:inset 0 2px 3px #fff,inset 0 -5px 9px rgba(120,72,0,.55),0 7px 14px rgba(160,120,10,.45)}
+nav button.on .ic svg{color:#fff}
+.headbtns .iconbtn,.tools .iconbtn,#calendarView .iconbtn,#indexBox .idx-back,.prop-play,#quizFab,.occ-arrow{
+ color:#fff;background-image:radial-gradient(circle at 38% 28%,#ecfdf5 0%,#86efac 22%,#22c55e 42%,#0a7a4b 60%,#064e3b 68%,transparent 69%);
+ background-position:center;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 6px 10px rgba(6,78,59,.4))}
+.headbtns .iconbtn{background-size:40px 40px}
+.tools .iconbtn,#calendarView .iconbtn{background-size:30px 30px}
+#indexBox .idx-back{background-size:29px 29px}
+.prop-play{background-size:32px 32px}
+#quizFab{background-size:29px 29px;color:#fef9c3}
+.occ-arrow{background-size:32px 32px}
+.headbtns .iconbtn svg,.tools .iconbtn svg,#calendarView .iconbtn svg,#indexBox .idx-back svg,.prop-play svg,#quizFab svg,.occ-arrow svg{
+ position:relative;z-index:1;color:#fff;stroke-width:2.4;filter:drop-shadow(0 2px 2px rgba(3,47,32,.65))}
+#quizFab svg{color:#fef9c3}
+.brand-logo,.drawer-logo{border:2px solid rgba(201,162,39,.85);
+ box-shadow:0 10px 20px rgba(6,78,59,.45),inset 0 2px 3px rgba(255,255,255,.7),0 0 0 2px rgba(255,255,255,.35)}
+.lantern{filter:drop-shadow(0 6px 8px rgba(6,78,59,.45))}
+h2 .lic,h3 .lic,.ramadan h3 .lic{color:var(--acc);stroke-width:2.4;filter:drop-shadow(0 2px 2px rgba(6,78,59,.35))}
+body.dark h2 .lic,body.dark h3 .lic{color:#6ee7b7}
 </style>
 
 <style>
