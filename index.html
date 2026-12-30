@@ -610,6 +610,11 @@ h3 .lic,h2 .lic{width:18px;height:18px;vertical-align:-4px}
 button.act .lic,button.ghost .lic,.cnt .lic{width:15px;height:15px}
 .resume .lic{width:15px;height:15px}
 .compass .lic{width:14px;height:14px;display:inline-block;vertical-align:-3px}
+/* header icons restored v31: suitable clear size, header only */
+.brand-logo{width:44px;height:44px}
+.headbtns{gap:6px}
+.headbtns .iconbtn{width:44px;height:44px;background-size:40px 40px}
+.headbtns .iconbtn .lic{width:22px;height:22px}
 </style>
 
 <style>
@@ -2299,7 +2304,7 @@ if(store.get('locManual',false)){fetchTimes()}else{autoLocate()}
 <script>
 function downloadQuranText(){var st=$('quranDownloadStatus'),btn=$('quranDownloadBtn');btn.disabled=true;st.textContent='جارٍ حفظ نص المصحف كاملاً (604 صفحات) على جهازك…';
  var done=function(){store.set('quranTextDownloaded',true);st.textContent='تم تحميل نص المصحف كاملاً (604 صفحات) ويعمل الآن دون إنترنت.';btn.textContent='نص المصحف محمّل ✓';btn.disabled=false};
- if(window.caches){caches.open('wadhikr-v29').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data-v25.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
+ if(window.caches){caches.open('wadhikr-v31').then(function(c){return c.addAll(['./','index.html','quran-data.js','prophets-data.js','quiz-data-v25.js','fonts.css','icon.svg','manifest.webmanifest'])}).then(done).catch(done)}else done()}
 if(store.get('quranTextDownloaded',false)){$('quranDownloadStatus').textContent='نص المصحف كاملاً (604 صفحات) محمّل ويعمل دون إنترنت.';$('quranDownloadBtn').textContent='نص المصحف محمّل ✓'}
 if('serviceWorker' in navigator){
  var swReloaded=false;
